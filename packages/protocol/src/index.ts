@@ -52,3 +52,4 @@ export const CreateBoardRequest = z.object({
   name: z.string().min(1).max(100),
 });
 export const SetNameRequest = z.object({ name: z.string().trim().min(1).max(50) });
+export * from "./okr";

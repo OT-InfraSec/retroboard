@@ -19,7 +19,7 @@ import {
 } from "@retroboard/okr-domain";
 import type { Db, Queryable } from "./db";
 
-export type OkrError = "notFound" | "conflict" | "invalid";
+export type OkrError = "notFound" | "conflict" | "invalid" | "nameRequired";
 export type OkrResult<T> = { ok: true; value: T } | { ok: false; code: OkrError; error: string };
 
 const done = <T>(value: T): OkrResult<T> => ({ ok: true, value });

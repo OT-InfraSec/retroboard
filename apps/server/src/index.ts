@@ -1,6 +1,7 @@
 import { loadConfig } from "./config";
 import { pgDb, type Db } from "./db/db";
 import { migrate } from "./db/migrations";
+import { okrRepo } from "./db/okr-repo";
 import { boardRepo } from "./db/repo";
 import { githubClient } from "./github";
 import { loadNext } from "./next";
@@ -18,6 +19,7 @@ const ui = await loadNext(process.env.NODE_ENV !== "production");
 const app = createApp({
   config,
   repo: boardRepo(db),
+  okrRepo: okrRepo(db),
   github: githubClient(config.githubToken, config.githubRepo, fetch, process.env.GITHUB_API_URL),
   uiHandler: ui.handler,
   uiUpgrade: ui.upgrade,
