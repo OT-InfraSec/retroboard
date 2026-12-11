@@ -87,7 +87,17 @@ export function createApp(deps: AppDeps): App {
     res.setHeader("Set-Cookie", cookies);
 
     try {
-      if (await handleApi(req, res, session, { config, repo: deps.repo, now: deps.now })) return;
+      const apiDeps = {
+        config,
+        repo: deps.repo,
+        okr: {
+          repo: deps.okrRepo,
+          importSnapshot: (snapshot: Parameters<OkrHub["importSnapshot"]>[0]) =>
+            okrHub.importSnapshot(snapshot),
+        },
+        now: deps.now,
+      };
+      if (await handleApi(req, res, session, apiDeps)) return;
       await deps.uiHandler(req, res);
     } catch (err) {
       console.error("request failed", err);

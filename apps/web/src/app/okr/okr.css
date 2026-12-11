@@ -984,6 +984,12 @@
   align-items: flex-end;
   gap: 10px;
 }
+.okr-app .top-data {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
 .okr-app .okr-toast {
   position: fixed;
   left: 50%;

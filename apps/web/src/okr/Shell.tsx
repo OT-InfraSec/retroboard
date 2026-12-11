@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { ImportDialog } from "./ImportDialog";
 import { useOkr } from "./store";
 
 const NAV = [
@@ -13,6 +14,7 @@ const NAV = [
 export function OkrShell({ children }: { children: ReactNode }) {
   const { href, snapshot, status, toastMessage } = useOkr();
   const pathname = usePathname();
+  const [importing, setImporting] = useState(false);
   const current = (path: string) =>
     path === "/okr" ? pathname === "/okr" : pathname === path || pathname.startsWith(`${path}/`);
   const statusText = !snapshot
@@ -45,6 +47,14 @@ export function OkrShell({ children }: { children: ReactNode }) {
                 </Link>
               ))}
             </nav>
+            <div className="top-data">
+              <a className="btn ghost" href="/api/okr/export" download>
+                Export JSON
+              </a>
+              <button type="button" className="btn ghost" onClick={() => setImporting(true)}>
+                Import JSON
+              </button>
+            </div>
           </div>
         </header>
         <main>{snapshot ? children : <p className="loading">Loading data…</p>}</main>
@@ -52,6 +62,7 @@ export function OkrShell({ children }: { children: ReactNode }) {
       <div className={`okr-toast${toastMessage ? " show" : ""}`} role="status" aria-live="polite">
         {toastMessage}
       </div>
+      {importing && <ImportDialog onClose={() => setImporting(false)} />}
     </div>
   );
 }

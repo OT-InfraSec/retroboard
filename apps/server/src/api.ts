@@ -10,10 +10,22 @@ import { CreateBoardRequest, SetNameRequest } from "@retroboard/protocol";
 import type { Config } from "./config";
 import type { BoardRepo } from "./db/repo";
 import { nameCookie, type SessionInfo } from "./session";
+import {
+  MAX_OKR_IMPORT_BYTES,
+  OKR_EXPORT_FORMAT,
+  OKR_EXPORT_VERSION,
+  OkrImportFile,
+} from "@retroboard/protocol";
+import type { OkrSnapshot } from "@retroboard/okr-domain";
+import type { OkrRepo, OkrResult } from "./db/okr-repo";
 
 export interface ApiDeps {
   config: Pick<Config, "teams" | "publicBaseUrl">;
   repo: BoardRepo;
+  okr: {
+    repo: Pick<OkrRepo, "snapshot">;
+    importSnapshot: (snapshot: OkrSnapshot) => Promise<OkrResult<null>>;
+  };
   now?: () => number;
   newId?: () => string;
 }
@@ -31,13 +43,13 @@ function sendJson(res: ServerResponse, status: number, body: unknown, cookies: s
   res.end(JSON.stringify(body));
 }
 
-async function readJson(req: IncomingMessage): Promise<unknown> {
+async function readJson(req: IncomingMessage, maxBytes = MAX_BODY): Promise<unknown> {
   if (!req.headers["content-type"]?.startsWith("application/json")) throw new Error("content-type");
   let size = 0;
   const chunks: Buffer[] = [];
   for await (const chunk of req) {
     size += (chunk as Buffer).length;
-    if (size > MAX_BODY) throw new Error("too large");
+    if (size > maxBytes) throw new Error("too large");
     chunks.push(chunk as Buffer);
   }
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
@@ -67,6 +79,52 @@ export async function handleApi(
         const body = SetNameRequest.safeParse(await readJson(req));
         if (!body.success) return (sendJson(res, 400, { error: "Name is required" }), true);
         sendJson(res, 200, { name: body.data.name }, [nameCookie(body.data.name, secure)]);
+        return true;
+      }
+
+      case "GET /api/okr/export": {
+        const snapshot = await deps.okr.repo.snapshot();
+        const today = new Date(now()).toISOString().slice(0, 10);
+        const body = JSON.stringify({
+          format: OKR_EXPORT_FORMAT,
+          version: OKR_EXPORT_VERSION,
+          exportedAt: new Date(now()).toISOString(),
+          ...snapshot,
+        });
+        res.writeHead(200, {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Disposition": `attachment; filename="retroboard-okr-${today}.json"`,
+          "Cache-Control": "no-store",
+        });
+        res.end(body);
+        return true;
+      }
+
+      case "POST /api/okr/import": {
+        let raw: unknown;
+        try {
+          raw = await readJson(req, MAX_OKR_IMPORT_BYTES);
+        } catch (err) {
+          if (err instanceof Error && err.message === "too large")
+            return (sendJson(res, 413, { error: "The file is too large (max 5 MB)." }), true);
+          throw err;
+        }
+        const parsed = OkrImportFile.safeParse(raw);
+        if (!parsed.success) {
+          const issue = parsed.error.issues[0];
+          const where = issue?.path.length ? ` (${issue.path.join(".")})` : "";
+          return (
+            sendJson(res, 400, {
+              error: `Not a valid Goals & Progress file${where}: ${issue?.message ?? "unknown problem"}.`,
+            }),
+            true
+          );
+        }
+        const { planStart, people, objectives } = parsed.data;
+        const snapshot: OkrSnapshot = { planStart, people, objectives };
+        const result = await deps.okr.importSnapshot(snapshot);
+        if (!result.ok) return (sendJson(res, 400, { error: result.error }), true);
+        sendJson(res, 200, { people: people.length, objectives: objectives.length });
         return true;
       }
 

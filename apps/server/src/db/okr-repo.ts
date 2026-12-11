@@ -55,6 +55,8 @@ export interface OkrRepo {
     author: string,
   ): Promise<OkrResult<{ id: string }>>;
   setPlanStart(planStart: string): Promise<OkrResult<null>>;
+  /** Replaces the whole plan (people, objectives, history, plan start) in one transaction. */
+  replaceSnapshot(snapshot: OkrSnapshot): Promise<OkrResult<null>>;
 }
 
 interface KrRow {
@@ -354,6 +356,68 @@ export function okrRepo(db: Db, opts: OkrRepoOptions = {}): OkrRepo {
           [cid, objectiveId, at, plan.value.trafficLight, plan.value.comment, name],
         );
         return done({ id: cid });
+      });
+    },
+
+    async replaceSnapshot(snapshot) {
+      return db.transaction(async (q) => {
+        // Deleting objectives cascades to key results, interim targets, value entries and check-ins.
+        await q.query("DELETE FROM okr_objectives");
+        await q.query("DELETE FROM okr_people");
+        await q.query(
+          `INSERT INTO okr_plan_config (singleton, plan_start) VALUES (true, $1)
+           ON CONFLICT (singleton) DO UPDATE SET plan_start = EXCLUDED.plan_start`,
+          [snapshot.planStart],
+        );
+        for (const p of snapshot.people)
+          await q.query("INSERT INTO okr_people (id, name, role) VALUES ($1, $2, $3)", [
+            p.id,
+            p.name,
+            p.role,
+          ]);
+        for (const o of snapshot.objectives) {
+          await q.query(
+            `INSERT INTO okr_objectives (id, code, title, area, traffic_light, created_at, version)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+            [o.id, o.code, o.title, o.area, o.trafficLight, o.createdAt, o.version],
+          );
+          for (const [position, k] of o.keyResults.entries()) {
+            await q.query(
+              `INSERT INTO okr_key_results
+                 (id, objective_id, position, title, owner_id, due, start_value, target_value, current_value, unit)
+               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+              [
+                k.id,
+                o.id,
+                position,
+                k.title,
+                k.ownerId,
+                k.due,
+                k.start,
+                k.target,
+                k.current,
+                k.unit,
+              ],
+            );
+            for (const z of k.interimTargets)
+              await q.query(
+                "INSERT INTO okr_interim_targets (key_result_id, quarter, value) VALUES ($1,$2,$3)",
+                [k.id, z.quarter, z.value],
+              );
+            for (const e of k.valueEntries)
+              await q.query(
+                "INSERT INTO okr_value_entries (id, key_result_id, at, value) VALUES ($1,$2,$3,$4)",
+                [newId(), k.id, e.at, e.value],
+              );
+          }
+          for (const c of o.checkIns)
+            await q.query(
+              `INSERT INTO okr_check_ins (id, objective_id, at, traffic_light, comment, author)
+               VALUES ($1,$2,$3,$4,$5,$6)`,
+              [c.id, o.id, c.at, c.trafficLight, c.comment, c.author],
+            );
+        }
+        return done(null);
       });
     },
 

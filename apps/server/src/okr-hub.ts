@@ -1,5 +1,6 @@
 import type { OkrClientMessage, OkrErrorCode, OkrServerMessage } from "@retroboard/protocol";
 import { OkrClientEnvelope } from "@retroboard/protocol";
+import type { OkrSnapshot } from "@retroboard/okr-domain";
 import type { OkrRepo, OkrResult } from "./db/okr-repo";
 import type { Socket } from "./hub";
 
@@ -67,6 +68,16 @@ export class OkrHub {
 
   disconnect(conn: OkrConn) {
     this.conns.delete(conn);
+  }
+
+  /** Replaces the whole plan (used by the JSON import) and broadcasts the result to everyone. */
+  importSnapshot(snapshot: OkrSnapshot): Promise<OkrResult<null>> {
+    return this.run(async () => {
+      const result = await this.deps.repo.replaceSnapshot(snapshot);
+      if (result.ok)
+        await this.sendState(this.conns).catch((e) => this.log("failed to broadcast OKR state", e));
+      return result;
+    });
   }
 
   async handleMessage(conn: OkrConn, raw: string): Promise<void> {
