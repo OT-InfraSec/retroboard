@@ -93,3 +93,44 @@ Spec: §12. Playwright, multiple browser contexts, GitHub mocked: create → car
 
 ### WP18 — QA & security review
 Basic-auth + WS auth, session cookie flags, server-side authorization on every action, blurred-text leak check on the wire, XSS (card text rendering), GitHub token handling, input limits/rate limiting of WS messages, dependency audit. Reports in `.10x/reviews/`.
+
+---
+
+## OKR module ("Goals & Progress")
+
+Source: [OKR_SPEC.md](OKR_SPEC.md). Glossary: `packages/okr-domain/GLOSSARY.md`. Independent bounded context; reuses only the server foundation, session identity and display-name prompt of the retro app.
+
+```
+WP0 ─ WP19 ─ WP20 ─ WP21 ─┬─ WP22 ─┬─ WP23 ─┐
+(WP7, WP8, WP9, WP11)     │        ├─ WP24 ─┼─ WP26
+                          │        └─ WP25 ─┘
+```
+WP23–WP25 are parallel after WP22.
+
+### WP19 — OKR domain core
+Spec: §3 (rules), §4, §6.1–6.5. New `packages/okr-domain`: types, quarter arithmetic, Periods and roadmap columns, KR/objective progress, reached/next interim target, ordering, validation (limits, structured interim rows, ≥1 KR), start-follows-current rule, check-in application (value entries only on change), cascade planning (person delete, objective delete), plan-start impact count.
+Done when: unit tests cover the formulas (increasing, decreasing, `start == target`), period/column mapping across year boundaries, and every rule in §6.
+
+### WP20 — OKR persistence
+Spec: §3, §6 (transactions). Migrations and repository for `person`, `objective`, `key_result`, `interim_target`, `check_in`, `kr_value_entry`, `plan_config`; transactional save/delete/check-in operations; `version` check with conflict result; FK behaviour (`SET NULL` on owner, cascades).
+Done when: repo tests against Postgres cover conflicts, cascades, check-in atomicity and unchanged `version` on Check-ins.
+
+### WP21 — OKR protocol & realtime gateway
+Spec: §5, §8. zod command schemas in `packages/protocol`, `/ws/okr` endpoint with Basic Auth + session cookie, server-attached Author, 32 KB limit, snapshot builder and broadcast after commit, error codes incl. conflict, rate limiting consistent with `/ws`.
+Done when: server tests cover auth, validation, author attachment, display-name requirement for Check-ins, and broadcast to a second client.
+
+### WP22 — OKR web shell
+Spec: §7 (routes), §9. `/okr/*` routes and nav link, vendored Archivo font via `next/font/local`, ported colour tokens and dark mode, WS store with reconnect/resync, Period select bound to `?period=`, toasts, dialog helper, shared components (progress bar, traffic-light dot).
+Done when: shell renders from a snapshot and updates live; no external network requests.
+
+### WP23 — Overview, objective cards, Check-ins
+Spec: §6.4, §7.1. Overview chart and rows, objective cards, KR items with interim ticks, Check-in dialog (with display-name prompt), check-in history, delete-objective confirmation, empty states, jump behaviour.
+
+### WP24 — Objective editor, People, Team pages
+Spec: §6.1–6.3, §7.2–7.3. Objective/KR edit dialog with structured interim rows and conflict message, People add/edit/delete with counts, Team page, Person page.
+
+### WP25 — Roadmap & Plan start
+Spec: §6.5, §7.4. Roadmap grid, bars, dots, legend, outside-plan note, Plan start dialog with impact count.
+
+### WP26 — OKR end-to-end, QA & security review
+Spec: §11. Playwright scenarios 1–8 with multiple browser contexts; review of auth on `/ws/okr`, server-side validation and limits, XSS in titles/comments, absence of client-supplied author, dependency check. Report in `.10x/reviews/`.
