@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@retroboard/domain": "^0.0.0",
+    "@retroboard/okr-domain": "^0.0.0",
     "@retroboard/protocol": "^0.0.0",
     "pg": "^8.23.1",
     "ws": "^8.22.0",

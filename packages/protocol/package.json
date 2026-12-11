@@ -6,6 +6,7 @@
   "main": "src/index.ts",
   "dependencies": {
     "@retroboard/domain": "^0.0.0",
+    "@retroboard/okr-domain": "^0.0.0",
     "zod": "^4.6.7"
   }
 }
