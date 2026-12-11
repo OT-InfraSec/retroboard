@@ -1,0 +1,36 @@
+name: Renovate
+
+on:
+  schedule:
+    # Every Monday at 03:00 UTC (04:00 CET; GitHub cron only runs in UTC)
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Run Renovate
+        uses: renovatebot/github-action@v48.0.2
+        with:
+          # A PAT or GitHub App token lets Renovate's PRs trigger other workflows (CI).
+          # Falls back to the default GITHUB_TOKEN if RENOVATE_TOKEN is not set.
+          token: ${{ secrets.RENOVATE_TOKEN || github.token }}
+        env:
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          LOG_LEVEL: info
