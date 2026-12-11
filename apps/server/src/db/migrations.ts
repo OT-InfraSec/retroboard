@@ -70,6 +70,73 @@ export const MIGRATIONS: { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    id: "002_okr",
+    sql: `
+      CREATE TABLE okr_people (
+        id uuid PRIMARY KEY,
+        name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 80),
+        role text NOT NULL DEFAULT '' CHECK (char_length(role) <= 80)
+      );
+
+      CREATE TABLE okr_objectives (
+        id uuid PRIMARY KEY,
+        code text NOT NULL DEFAULT '' CHECK (char_length(code) <= 8),
+        title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 200),
+        area text NOT NULL DEFAULT '' CHECK (char_length(area) <= 60),
+        traffic_light text NOT NULL DEFAULT 'green' CHECK (traffic_light IN ('green','yellow','red')),
+        created_at timestamptz NOT NULL,
+        version integer NOT NULL DEFAULT 1
+      );
+
+      CREATE TABLE okr_key_results (
+        id uuid PRIMARY KEY,
+        objective_id uuid NOT NULL REFERENCES okr_objectives(id) ON DELETE CASCADE,
+        position integer NOT NULL,
+        title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 200),
+        owner_id uuid REFERENCES okr_people(id) ON DELETE SET NULL,
+        due text NOT NULL CHECK (due ~ '^[0-9]{4}-Q[1-4]$'),
+        start_value numeric NOT NULL DEFAULT 0,
+        target_value numeric NOT NULL,
+        current_value numeric NOT NULL,
+        unit text NOT NULL DEFAULT '' CHECK (char_length(unit) <= 30)
+      );
+      CREATE INDEX okr_key_results_objective_idx ON okr_key_results (objective_id, position);
+      CREATE INDEX okr_key_results_owner_idx ON okr_key_results (owner_id);
+
+      CREATE TABLE okr_interim_targets (
+        key_result_id uuid NOT NULL REFERENCES okr_key_results(id) ON DELETE CASCADE,
+        quarter text NOT NULL CHECK (quarter ~ '^[0-9]{4}-Q[1-4]$'),
+        value numeric NOT NULL,
+        PRIMARY KEY (key_result_id, quarter)
+      );
+
+      CREATE TABLE okr_check_ins (
+        id uuid PRIMARY KEY,
+        objective_id uuid NOT NULL REFERENCES okr_objectives(id) ON DELETE CASCADE,
+        at timestamptz NOT NULL,
+        traffic_light text NOT NULL CHECK (traffic_light IN ('green','yellow','red')),
+        comment text NOT NULL DEFAULT '' CHECK (char_length(comment) <= 500),
+        author text NOT NULL,
+        seq bigserial
+      );
+      CREATE INDEX okr_check_ins_objective_idx ON okr_check_ins (objective_id, seq);
+
+      CREATE TABLE okr_value_entries (
+        id uuid PRIMARY KEY,
+        key_result_id uuid NOT NULL REFERENCES okr_key_results(id) ON DELETE CASCADE,
+        at timestamptz NOT NULL,
+        value numeric NOT NULL,
+        seq bigserial
+      );
+      CREATE INDEX okr_value_entries_kr_idx ON okr_value_entries (key_result_id, seq);
+
+      CREATE TABLE okr_plan_config (
+        singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+        plan_start text NOT NULL CHECK (plan_start ~ '^[0-9]{4}-Q[1-4]$')
+      );
+    `,
+  },
 ];
 
 export async function migrate(db: Db): Promise<void> {
