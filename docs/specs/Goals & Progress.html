@@ -1,0 +1,840 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Goals & Progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF0F0;--surface:#FFFFFF;--ink:#16232B;--muted:#56666E;--line:#C7D0D3;--track:#DCE2E4;
+  --accent:#1E4ED0;--accent-soft:rgba(30,78,208,.12);--accent-ink:#FFFFFF;--ok:#23845A;--warn:#B97D06;--crit:#C03C28;--focus:#1E4ED0;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121A1F;--surface:#1A252B;--ink:#E4EBEE;--muted:#98A8B0;--line:#2E3D45;--track:#28363D;
+    --accent:#7B98FF;--accent-soft:rgba(123,152,255,.16);--accent-ink:#0E1430;--ok:#4CC08A;--warn:#E3AE3A;--crit:#F07560;--focus:#9FB4FF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121A1F;--surface:#1A252B;--ink:#E4EBEE;--muted:#98A8B0;--line:#2E3D45;--track:#28363D;
+  --accent:#7B98FF;--accent-soft:rgba(123,152,255,.16);--accent-ink:#0E1430;--ok:#4CC08A;--warn:#E3AE3A;--crit:#F07560;--focus:#9FB4FF;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo","Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 72px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+a{color:inherit}
+.muted{color:var(--muted);margin:2px 0 0}
+.opt{font-weight:400;color:var(--muted)}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding:30px 0 16px;border-bottom:2px solid var(--ink);margin-bottom:24px}
+h1{font-size:clamp(30px,5.5vw,48px);line-height:.95;margin:0;font-weight:800;font-stretch:74%;letter-spacing:-.01em}
+#status{margin:8px 0 0;font-size:14px;color:var(--muted)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{text-decoration:none;font-weight:600;padding:8px 12px;border-radius:6px;color:var(--muted)}
+nav a:hover{color:var(--ink)}
+nav a[aria-current="page"]{color:var(--ink);background:var(--surface);box-shadow:inset 0 -3px 0 var(--accent)}
+
+.toolbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 16px;margin-bottom:20px}
+.tb-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qsel{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin:0}
+.qsel select{width:auto}
+.h2{font-size:clamp(24px,3.6vw,34px);line-height:1.05;margin:0;font-weight:800;font-stretch:78%}
+.h3{font-size:20px;font-weight:800;font-stretch:85%;margin:0 0 12px}
+
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:var(--accent-ink);border:1px solid transparent;border-radius:6px;padding:9px 14px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;line-height:1.2}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink);filter:none}
+.btn.small{padding:6px 10px;font-size:14px}
+.btn.danger{color:var(--crit)}
+.btn.danger-solid{background:var(--crit);color:#fff}
+.icon{background:none;border:1px solid var(--line);border-radius:6px;color:var(--muted);font:inherit;font-size:18px;line-height:1;width:32px;height:38px;cursor:pointer}
+.icon:hover{color:var(--crit);border-color:var(--crit)}
+
+.seg-ctl{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--surface)}
+.seg-ctl button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer}
+.seg-ctl button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* Overview: chart */
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 22px 16px;margin-bottom:28px}
+.chart-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px}
+.total b{display:block;font-size:clamp(44px,7vw,68px);line-height:.9;font-weight:800;font-stretch:70%;font-variant-numeric:tabular-nums}
+.total span{color:var(--muted);font-size:14px}
+.krmix{flex:1;min-width:240px;max-width:460px}
+.krmix-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--track)}
+.krmix-bar span{display:block;height:100%}
+.krmix-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:6px}
+.krmix-leg span{display:inline-flex;align-items:center}
+.k-done{background:var(--ok)}.k-work{background:var(--accent)}.k-open{background:var(--line)}
+
+.orows{display:grid;gap:4px}
+.orow{display:grid;grid-template-columns:minmax(0,300px) 1fr 64px;gap:16px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px 6px;font:inherit;color:inherit;cursor:pointer}
+.orow:hover{background:var(--bg)}
+.orow-l{display:flex;gap:10px;align-items:baseline;min-width:0}
+.onr{font-weight:800;font-stretch:75%;font-size:20px;min-width:30px}
+.otx{min-width:0}
+.otx strong{display:block;font-weight:600;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.otx small{color:var(--muted);font-size:13px}
+.otrack{position:relative;height:26px;background:var(--track);border-radius:4px;overflow:hidden;background-image:linear-gradient(to right,transparent calc(25% - 1px),var(--surface) calc(25% - 1px),var(--surface) 25%,transparent 25%,transparent calc(50% - 1px),var(--surface) calc(50% - 1px),var(--surface) 50%,transparent 50%,transparent calc(75% - 1px),var(--surface) calc(75% - 1px),var(--surface) 75%,transparent 75%)}
+.otrack>span{display:block;height:100%;min-width:3px}
+.opct{text-align:right;font-weight:800;font-stretch:80%;font-size:22px;font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:minmax(0,300px) 1fr 64px;gap:16px;padding:0 6px;font-size:12px;color:var(--muted)}
+.axis div{display:flex;justify-content:space-between}
+.amp-gruen{background:var(--ok)}.amp-gelb{background:var(--warn)}.amp-rot{background:var(--crit)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:12px 6px 0}
+.legend span{display:inline-flex;align-items:center}
+
+/* Objective cards */
+.objs{display:grid;gap:16px}
+.obj{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:8px;padding:18px 20px;scroll-margin-top:16px}
+.obj-gelb{border-left-color:var(--warn)}.obj-rot{border-left-color:var(--crit)}
+.obj.flash{box-shadow:0 0 0 3px var(--accent)}
+.obj-h{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:baseline}
+.obj-h .onr{font-size:28px}
+.obj-h h3{margin:0;font-size:19px;line-height:1.25;font-weight:700}
+.obj-pct{font-weight:800;font-stretch:80%;font-size:24px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.obj-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--muted);margin:6px 0 14px}
+.amp-label{font-weight:600;display:inline-flex;align-items:center}
+.amp-t-gruen{color:var(--ok)}.amp-t-gelb{color:var(--warn)}.amp-t-rot{color:var(--crit)}
+.amp-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;flex:none}
+.krs{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:1fr}
+.kr-top{display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.35}
+.kr-val{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
+.kr-sub{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px;color:var(--muted);margin-top:3px}
+.who{font-weight:600;color:var(--ink)}
+.who.none{color:var(--crit)}
+.kr-vis{display:flex;align-items:center;gap:12px;margin-top:6px}
+.bar{flex:1;height:8px;background:var(--track);border-radius:4px;overflow:hidden;min-width:40px;position:relative}
+.bar i.tick{position:absolute;top:0;bottom:0;width:3px;background:var(--warn)}
+.bar i.tick.ok{background:var(--ok)}
+.bar>span{display:block;height:100%;background:var(--ink);border-radius:4px}
+.spark{width:100px;height:26px;flex:none;overflow:visible}
+.spark polyline{fill:none;stroke:var(--accent);stroke-width:1.75;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.spark line{stroke:var(--line);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.spark circle{fill:var(--accent)}
+.last{font-size:14px;margin:16px 0 0}
+details{margin-top:6px;font-size:14px}
+summary{cursor:pointer;color:var(--muted)}
+.hist{margin:8px 0 0;padding-left:0;list-style:none;display:grid;gap:4px}
+.hist li{display:flex;align-items:baseline}
+.obj-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.hidden-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+/* Team */
+.people{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.pcard{display:block;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;text-decoration:none}
+.pcard:hover{border-color:var(--ink)}
+.pcard strong{display:block;font-size:17px}
+.pcard small{color:var(--muted)}
+.pcard .bar{margin-top:12px}
+.pcard .pnum{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+.back{display:inline-block;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.person-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
+.person-pct{text-align:right}
+.person-pct .big{display:block;font-size:clamp(36px,6vw,56px);line-height:1;font-weight:800;font-stretch:72%;font-variant-numeric:tabular-nums}
+
+/* Roadmap */
+.road-scroll{overflow-x:auto;margin-top:8px;padding-bottom:6px}
+.road{display:grid;grid-template-columns:minmax(190px,250px) repeat(7,minmax(96px,1fr));min-width:920px;position:relative}
+.road>*{position:relative;z-index:1}
+.road .colbg{z-index:0;grid-row:1/-1;margin:0 3px;border-radius:8px}
+.colbg.y1{background:var(--surface);border:1px solid var(--line)}
+.colbg.y2{border:1.5px dashed var(--line)}
+.colbg.y3{border:1.5px dotted var(--line)}
+.colbg.now{border-color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.yr{padding:0 8px 8px;margin:0 3px 0;border-bottom:3px solid var(--ink);background:var(--bg)}
+.yr.y2{border-bottom:2px dashed var(--ink)}
+.yr.y3{border-bottom:2px dotted var(--ink)}
+.yr b{display:block;font-size:clamp(28px,3.6vw,42px);line-height:.95;font-weight:800;font-stretch:68%}
+.yr.y2 b{font-weight:700;opacity:.82}
+.yr.y3 b{font-weight:600;opacity:.66}
+.yr small{font-size:12px;color:var(--muted)}
+.ph{padding:10px 12px 6px;font-size:14px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;gap:4px}
+.now-tag{color:var(--accent)}
+.rl{position:sticky;left:0;z-index:3;background:var(--bg);padding:8px 12px 8px 0;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.rl .onr{font-size:17px;min-width:0}
+.rl strong{font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rl small{font-size:12px;color:var(--muted)}
+.rl-sec{font-weight:800;font-stretch:85%;font-size:16px;padding-top:16px;justify-content:flex-start}
+.span{align-self:center;margin:8px 6px;display:grid;min-height:34px;background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:17px;padding:0 4px;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.span:hover{background:var(--accent);color:var(--accent-ink)}
+.span>div{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;padding:4px 2px}
+.kdot{width:11px;height:11px;border-radius:50%;border:2px solid var(--accent);background:var(--surface)}
+.kdot.done{background:var(--ok);border-color:var(--ok)}
+.kdot.part{background:linear-gradient(90deg,var(--accent) 50%,var(--surface) 50%)}
+.zdot{width:9px;height:9px;transform:rotate(45deg);border:2px solid var(--warn);background:var(--surface);margin:0 2px}
+.zdot.ok{background:var(--ok);border-color:var(--ok)}
+.span:hover .zdot{border-color:var(--accent-ink)}
+.span:hover .kdot{border-color:var(--accent-ink)}
+.mcell{padding:4px 9px 10px}
+.ms{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 9px;margin:0 0 8px;font:inherit;color:inherit}
+.colbg.y1~.mcell .ms{background:var(--bg)}
+button.ms{cursor:pointer}
+button.ms:hover{border-color:var(--ink)}
+.ms>span{display:block}
+.ms-st{font-size:12px;font-weight:600;display:flex!important;align-items:center;color:var(--muted)}
+.ms-st::before{content:"";width:8px;height:8px;border-radius:50%;margin-right:6px;border:1.5px solid var(--muted)}
+.st-laufend{color:var(--accent)}.st-laufend::before{background:var(--accent);border-color:var(--accent)}
+.st-erreicht{color:var(--ok)}.st-erreicht::before{background:var(--ok);border-color:var(--ok)}
+.ms-t{font-weight:700;font-size:14px;line-height:1.3;margin-top:3px}
+.ms-d{font-size:12px;color:var(--muted);margin-top:3px}
+.ms-p{font-size:12px;color:var(--muted);margin-top:6px}
+.ms-p .bar{display:block;height:5px;margin-bottom:4px}
+.ms.done .ms-t{text-decoration:line-through;text-decoration-thickness:1px;color:var(--muted)}
+.col-empty{color:var(--muted);font-size:13px;margin:0}
+.road-leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--muted);margin:10px 0 0}
+.road-leg span{display:inline-flex;align-items:center;gap:6px}
+.hint{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 16px;max-width:70ch}
+
+.empty-state{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:28px;max-width:620px}
+.empty-state h2{margin:0 0 6px;font-size:24px;font-weight:800;font-stretch:80%}
+.empty-state p{margin:0 0 16px;max-width:60ch}
+.loading{color:var(--muted)}
+
+/* Dialog */
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:0;width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 40px)}
+dialog::backdrop{background:rgb(10 20 25 / .5)}
+#dlgForm{padding:20px 22px 22px}
+#dlgForm h2{margin:0 0 4px;font-size:24px;font-weight:800;font-stretch:80%}
+.dlg-sub{margin:0 0 6px;color:var(--muted)}
+label,legend{display:block;font-weight:600;font-size:14px;margin:14px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.two{display:grid;grid-template-columns:110px 1fr;gap:0 12px}
+.three{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.kr-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) 76px 76px minmax(0,1fr) 32px;gap:6px;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;align-items:center}
+.kr-row input[name="kt"]{grid-column:1/6}
+.kr-row input[name="kzw"]{grid-column:1/-1}
+.kr-row .icon{grid-column:6;grid-row:1}
+.kr-row .mini{grid-column:1/-1;font-size:12px;color:var(--muted);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) 76px 76px minmax(0,1fr) 32px;gap:6px;margin-bottom:-4px}
+.ck-kr{border-top:1px solid var(--line);padding-top:4px;margin-top:10px}
+.ck-kr small{display:block;font-weight:400;color:var(--muted)}
+.amp-opts{display:flex;flex-wrap:wrap;gap:8px}
+.amp-opts label{margin:0;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer}
+.amp-opts input{width:auto;margin:0;accent-color:var(--accent)}
+.amp-opts label:has(input:checked){border-color:var(--ink);background:var(--bg)}
+.dlg-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:22px}
+.dlg-actions .left{margin-right:auto}
+.form-err{color:var(--crit);font-size:14px;margin:10px 0 0}
+
+.top-r{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+#toast.show{opacity:1}
+
+@media (max-width:760px){
+  .top-r{align-items:flex-start}
+  .orow,.axis{grid-template-columns:1fr 56px;gap:6px 12px}
+  .orow-l{grid-column:1/-1}
+  .axis>span:first-child{display:none}
+  .axis div{grid-column:1}
+  .two,.three{grid-template-columns:1fr}
+  .kr-row{grid-template-columns:1fr 1fr 32px}
+  .kr-row input[name="kt"]{grid-column:1/3}
+  .kr-row input[name="kzw"]{grid-column:1/-1}
+  .kr-row .icon{grid-column:3}
+  .kr-row select,.kr-row input{grid-column:auto}
+  .kr-row .mini{display:none}
+  .rl{min-width:150px}
+  .road{grid-template-columns:minmax(150px,170px) repeat(7,minmax(96px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="h1">Goals & Progress</h1>
+      <p id="status">Loading data…</p>
+    </div>
+    <div class="top-r">
+      <nav id="nav" aria-label="Sections">
+        <a id="nav-uebersicht" href="#uebersicht">Overview</a>
+        <a id="nav-team" href="#team">Team</a>
+        <a id="nav-roadmap" href="#roadmap">Roadmap</a>
+      </nav>
+    </div>
+  </header>
+  <main id="app"><p class="loading">Loading data…</p></main>
+</div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2));
+const clone = x => JSON.parse(JSON.stringify(x));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+
+/* ---------- Text ---------- */
+const tx = (obj, f) => obj ? (obj[f] || '') : '';
+function setTx(target, f, value){ target[f] = value; delete target[f + '_en']; }
+const dTxt = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return +dd + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m - 1] + ' ' + y; };
+const num = n => (n === '' || n == null || isNaN(n)) ? '–' : Number(n).toLocaleString('en-GB');
+const pctTxt = p => p == null ? '–' : Math.round(p*100) + '%';
+const avg = a => a.length ? a.reduce((x,y)=>x+y,0) / a.length : null;
+const nKR = n => n + (n === 1 ? ' Key Result' : ' Key Results');
+
+const AMP_KEYS = ['gruen', 'gelb', 'rot'];
+const ampL = k => ({gruen: 'On track', gelb: 'At risk', rot: 'Critical'})[k];
+const MS_KEYS = ['offen', 'laufend', 'erreicht'];
+const msL = k => ({offen: 'Open', laufend: 'In progress', erreicht: 'Achieved'})[k];
+const COLL = {team:'team', okrs:'okrs', ms:'meilensteine'};
+
+const S = {team:{}, okrs:{}, ms:{}, config:{startQuartal:'2026-Q4'}, mode:'loading', readOnly:false, period:null, roadView:'beides'};
+try { const rv = localStorage.getItem('roadView'); if (rv === 'objectives' || rv === 'meilensteine' || rv === 'beides') S.roadView = rv; } catch(e) {}
+let db = null;
+
+/* ---------- Data ---------- */
+async function init(){
+  render();
+  const timer = setTimeout(() => { if (S.mode === 'loading') { S.mode = 'local'; render(); } }, 10000);
+  let d = null;
+  try { d = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch(e) { d = null; }
+  if (!d) { clearTimeout(timer); S.mode = 'local'; render(); return; }
+  db = d;
+  Object.entries(COLL).forEach(([k, path]) => {
+    db.collection(path).onSnapshot(snap => {
+      clearTimeout(timer);
+      const o = {}; snap.docs.forEach(doc => { o[doc.id] = doc.data(); });
+      S[k] = o;
+      if (S.mode === 'loading') S.mode = 'live';
+      render();
+    }, err => {
+      clearTimeout(timer);
+      if (S.mode === 'loading') S.mode = 'live';
+      toast('Data could not be loaded (' + (err && err.code || 'unknown') + ').');
+      render();
+    });
+  });
+  db.doc('config/main').onSnapshot(s => { if (s.exists) { S.config = Object.assign({}, S.config, s.data()); render(); } }, () => {});
+  try {
+    const u = await window.claude.use('user');
+    if (u) { const c = await u.can('data.write'); if (c === false) { S.readOnly = true; render(); } }
+  } catch(e) {}
+}
+function handleErr(e){
+  const code = e && e.code;
+  if (code === 'invalid_argument') { S.readOnly = true; toast('You only have read access to this page.'); }
+  else if (code === 'unavailable') toast('Connection briefly lost. Please save again.');
+  else if (code === 'quota_exceeded') toast('Storage is full. Please delete old entries.');
+  else toast('Saving failed (' + (code || 'unknown') + ').');
+  render();
+}
+async function put(k, id, data){
+  if (S.readOnly) return;
+  if (k === 'config') S.config = data; else S[k] = Object.assign({}, S[k], {[id]: data});
+  render();
+  if (!db) return;
+  const ref = k === 'config' ? db.doc('config/main') : db.collection(COLL[k]).doc(id);
+  try { await ref.set(data); } catch(e) { handleErr(e); }
+}
+async function del(k, id){
+  if (S.readOnly) return;
+  const o = Object.assign({}, S[k]); delete o[id]; S[k] = o; render();
+  if (!db) return;
+  try { await db.collection(COLL[k]).doc(id).delete(); } catch(e) { handleErr(e); }
+}
+const canWrite = () => !S.readOnly && S.mode !== 'loading';
+
+/* ---------- Calculations ---------- */
+const krOwner = (k, o) => k.owner || o.owner || '';
+const krDue = (k, o) => k.faellig || o.quartal || '';
+const krPct = k => {
+  const s = +k.start || 0, z = +k.ziel || 0, i = (k.ist == null || k.ist === '') ? s : +k.ist;
+  if (z === s) return i >= z ? 1 : 0;
+  return Math.max(0, Math.min(1, (i - s) / (z - s)));
+};
+const ampOf = o => AMP_KEYS.includes(o.ampel) ? o.ampel : 'gruen';
+const qi = q => { const [y, qq] = q.split('-'); return (+y) * 4 + (+qq.slice(1)) - 1; };
+const qFromI = i => Math.floor(i/4) + '-Q' + (i % 4 + 1);
+const startQ = () => { const v = S.config.startQuartal; if (v && /^\d{4}-Q[1-4]$/.test(v)) return v; return (+S.config.startJahr || 2027) + '-Q1'; };
+const startI = () => qi(startQ());
+const curQuarter = () => { const d = new Date(); return d.getFullYear() + '-Q' + (Math.floor(d.getMonth()/3) + 1); };
+const qLabel = q => { if (!q) return 'no due date'; const [y, qq] = q.split('-'); return qq + ' ' + y; };
+const rangeTxt = (a, b) => qLabel(qFromI(a)) + ' – ' + qLabel(qFromI(b));
+const personName = id => (S.team[id] && tx(S.team[id], 'name')) || '';
+
+function allQuarters(){
+  const st = startI(), s = new Set();
+  for (let i = 0; i < 12; i++) s.add(qFromI(st + i));
+  Object.values(S.okrs).forEach(o => (o.krs || []).forEach(k => { const d = krDue(k, o); if (d) s.add(d); }));
+  return [...s].sort((a, b) => qi(a) - qi(b));
+}
+function periodOptions(){
+  const st = startI();
+  const opts = [{v:'all', l:'Entire plan'}];
+  [1,2,3].forEach(n => opts.push({v:'P-' + n, l:'Year ' + n + ' (' + rangeTxt(st + (n-1)*4, st + n*4 - 1) + ')'}));
+  allQuarters().forEach(q => opts.push({v:q, l:qLabel(q)}));
+  return opts;
+}
+const periodLabel = p => (periodOptions().find(o => o.v === p) || {l:p}).l;
+function inPeriod(due, p){
+  if (p === 'all') return true;
+  if (!due) return false;
+  if (p.startsWith('P-')) { const n = +p.slice(2), d = qi(due) - startI(); return d >= (n-1)*4 && d < n*4; }
+  return due === p;
+}
+const krsIn = (o, p) => (o.krs || []).filter(k => inPeriod(krDue(k, o), p));
+const objPct = (o, p) => avg(krsIn(o, p || 'all').map(krPct));
+function objSort(a, b){
+  const na = a[1].nr || '', nb = b[1].nr || '';
+  if (na && !nb) return -1; if (!na && nb) return 1;
+  return na.localeCompare(nb, 'en', {numeric:true}) || tx(a[1], 'titel').localeCompare(tx(b[1], 'titel'), 'de');
+}
+const objsSorted = () => Object.entries(S.okrs).sort(objSort);
+function periods(){
+  const st = startI(), y = 'Year ';
+  const out = [0,1,2,3].map(i => ({key:'J1-Q' + (i+1), label:qLabel(qFromI(st+i)), full:qLabel(qFromI(st+i)), yi:1, col:i+1}));
+  out.push({key:'J2-H1', label:'1st half', full:y + '2, ' + '1st half' + ' (' + rangeTxt(st+4, st+5) + ')', yi:2, col:5});
+  out.push({key:'J2-H2', label:'2nd half', full:y + '2, ' + '2nd half' + ' (' + rangeTxt(st+6, st+7) + ')', yi:2, col:6});
+  out.push({key:'J3', label:'Full year', full:y + '3 (' + rangeTxt(st+8, st+11) + ')', yi:3, col:7});
+  return out;
+}
+function periodOfQuarter(q){
+  if (!q) return null;
+  const d = qi(q) - startI();
+  if (d >= 0 && d <= 3) return 'J1-Q' + (d+1);
+  if (d === 4 || d === 5) return 'J2-H1';
+  if (d === 6 || d === 7) return 'J2-H2';
+  if (d >= 8 && d <= 11) return 'J3';
+  return null;
+}
+const periodIdx = k => { const i = periods().findIndex(p => p.key === k); return i < 0 ? 99 : i; };
+const peopleSorted = () => Object.entries(S.team).sort((a,b) => tx(a[1], 'name').localeCompare(tx(b[1], 'name'), 'en'));
+const msSorted = () => Object.entries(S.ms).sort((a,b) => periodIdx(a[1].zeitraum) - periodIdx(b[1].zeitraum) || tx(a[1], 'titel').localeCompare(tx(b[1], 'titel'), 'en'));
+
+/* ---------- Views ---------- */
+function route(){
+  const h = location.hash.slice(1);
+  if (h.startsWith('person-')) return {v:'person', id:h.slice(7)};
+  if (h === 'roadmap') return {v:'roadmap'};
+  if (h === 'team') return {v:'team'};
+  return {v:'uebersicht'};
+}
+function statusText(){
+  if (S.mode === 'loading') return 'Loading data…';
+  if (S.mode === 'local') return 'Preview: changes are not saved here.';
+  if (S.readOnly) return 'Read-only access';
+  return 'Saved together and visible to the whole team.';
+}
+function render(){
+  const r = route();
+  document.querySelectorAll('#nav a').forEach(a => {
+    const t = a.getAttribute('href').slice(1);
+    const on = t === r.v || (r.v === 'person' && t === 'team');
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  $('#status').textContent = statusText();
+  const app = $('#app');
+  if (S.mode === 'loading') { app.innerHTML = '<p class="loading">' + 'Loading data…' + '</p>'; return; }
+  if (!S.period || !periodOptions().some(o => o.v === S.period)) S.period = 'P-1';
+  const y = window.scrollY;
+  app.innerHTML = r.v === 'roadmap' ? viewRoadmap() : r.v === 'team' ? viewTeam() : r.v === 'person' ? viewPerson(r.id) : viewOverview();
+  window.scrollTo(0, y);
+}
+function periodSelect(){
+  return '<label class="qsel" for="psel">' + 'Period' + ' <select id="psel">' +
+    periodOptions().map(o => '<option value="' + o.v + '"' + (o.v === S.period ? ' selected' : '') + '>' + esc(o.l) + '</option>').join('') +
+    '</select></label>';
+}
+
+const zwTxt = zw => (zw || []).map(z => qLabel(z.q) + ': ' + String(z.v)).join('; ');
+function parseZw(str){
+  const out = [], re = /Q\s*([1-4])\s*(\d{4})\s*[:=]\s*(-?\d+(?:[.,]\d+)?)/gi; let m;
+  while ((m = re.exec(String(str || '')))) out.push({q: m[2] + '-Q' + m[1], v: parseFloat(m[3].replace(',', '.'))});
+  return out.sort((a, b) => qi(a.q) - qi(b.q));
+}
+const krIst = k => (k.ist == null || k.ist === '') ? (+k.start || 0) : +k.ist;
+const reached = (k, v) => ((+k.ziel || 0) >= (+k.start || 0)) ? krIst(k) >= v : krIst(k) <= v;
+const posOf = (k, v) => { const s = +k.start || 0, z = +k.ziel || 0; if (z === s) return 1; return Math.max(0, Math.min(1, (v - s) / (z - s))); };
+const unitTxt = k => tx(k, 'einheit') ? ' ' + esc(tx(k, 'einheit')) : '';
+const zwWord = () => 'Interim target';
+function krItem(k, o){
+  const own = krOwner(k, o), nm = personName(own), zw = k.zwischen || [], cq = qi(curQuarter());
+  const next = zw.find(z => qi(z.q) >= cq) || zw[zw.length - 1];
+  const zwInfo = next ? '<span>' + zwWord() + ' ' + qLabel(next.q) + ': ' + num(next.v) + (reached(k, next.v) ? ' (achieved)' : qi(next.q) < cq ? ' (missed)' : '') + '</span>' : '';
+  const ticks = zw.map(z => '<i class="tick' + (reached(k, z.v) ? ' ok' : '') + '" style="left:calc(' + (posOf(k, z.v)*100).toFixed(1) + '% - 1.5px)" title="' + zwWord() + ' ' + qLabel(z.q) + ': ' + num(z.v) + '"></i>').join('');
+  return '<li><div class="kr-top"><span>' + esc(tx(k, 'titel')) + '</span><span class="kr-val">' + num(k.ist ?? k.start) + ' / ' + num(k.ziel) + unitTxt(k) + '</span></div>' +
+    '<div class="kr-sub">' + (nm ? '<a class="who" href="#person-' + esc(own) + '">' + esc(nm) + '</a>' : '<span class="who none">' + 'No owner' + '</span>') +
+    '<span>' + 'due ' + qLabel(krDue(k, o)) + '</span>' + zwInfo + '</div>' +
+    '<div class="kr-vis"><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(krPct(k)*100) + '"><span style="width:' + (krPct(k)*100).toFixed(1) + '%"></span>' + ticks + '</div></div></li>';
+}
+function objCard([id, o], p, onlyOwner){
+  let krs = krsIn(o, p);
+  if (onlyOwner) krs = krs.filter(k => krOwner(k, o) === onlyOwner);
+  const hiddenN = (o.krs || []).length - krs.length;
+  const a = ampOf(o), cks = o.checkins || [], last = cks[cks.length-1];
+  const ms = o.meilenstein && S.ms[o.meilenstein];
+  const pp = avg(krs.map(krPct));
+  const hist = cks.length > 1
+    ? '<details><summary>' + 'All check-ins (' + cks.length + ')</summary><ol class="hist">' +
+      cks.slice().reverse().map(c => '<li><span class="amp-dot amp-' + (AMP_KEYS.includes(c.ampel) ? c.ampel : 'gruen') + '"></span><span>' + dTxt(c.d) + (c.text ? ': ' + esc(c.text) : '') + '</span></li>').join('') + '</ol></details>'
+    : '';
+  const hiddenTxt = hiddenN > 0 ? hiddenN + (hiddenN === 1 ? ' more key result' : ' more key results') + (onlyOwner ? ' belong to other people or are' : '') + ' outside the selected period.' : '';
+  return '<article class="obj obj-' + a + '" id="obj-' + esc(id) + '"><header class="obj-h">' + (o.nr ? '<span class="onr">' + esc(o.nr) + '</span>' : '<span></span>') +
+    '<h3>' + esc(tx(o, 'titel')) + '</h3><span class="obj-pct">' + pctTxt(pp) + '</span></header>' +
+    '<p class="obj-meta">' + (tx(o, 'bereich') ? '<span>' + esc(tx(o, 'bereich')) + '</span>' : '') +
+    '<span class="amp-label amp-t-' + a + '"><span class="amp-dot amp-' + a + '"></span>' + ampL(a) + '</span>' +
+    (ms ? '<span>' + 'Contributes to “' + esc(tx(ms, 'titel')) + '“</span>' : '') + '</p>' +
+    '<ul class="krs">' + krs.map(k => krItem(k, o)).join('') + '</ul>' +
+    (hiddenTxt ? '<p class="hidden-note">' + hiddenTxt + '</p>' : '') +
+    (last ? '<p class="last">' + 'Last check-in on ' + dTxt(last.d) + (last.text ? ': ' + esc(last.text) : '.') + '</p>' : '<p class="last muted">' + 'No check-in yet.' + '</p>') +
+    hist +
+    (canWrite() ? '<div class="obj-actions"><button class="btn small" data-act="checkin" data-id="' + esc(id) + '">Check-in</button><button class="btn ghost small" data-act="editOkr" data-id="' + esc(id) + '">' + 'Edit' + '</button><button class="btn ghost small danger" data-act="delOkr" data-id="' + esc(id) + '">' + 'Delete' + '</button></div>' : '') +
+    '</article>';
+}
+
+function viewOverview(){
+  const p = S.period;
+  const tools = '<div class="toolbar">' + periodSelect() + '<div class="tb-actions">' +
+    (canWrite() ? '<button class="btn" data-act="addOkr">' + 'Add objective' + '</button>' : '') + '</div></div>';
+  const all = objsSorted();
+  if (!all.length) {
+    return tools + '<section class="empty-state"><h2>' + 'No objectives yet' + '</h2><p>' + 'Add your objectives with their key results. Each key result gets an owner and a due quarter.' + '</p>' +
+      (canWrite() ? (peopleSorted().length ? '<button class="btn" data-act="addOkr">' + 'Add first objective' + '</button>' : '<a class="btn" href="#team">' + 'Set up the team first' + '</a>') : '') + '</section>';
+  }
+  const objs = all.filter(([,o]) => krsIn(o, p).length);
+  if (!objs.length) return tools + '<section class="empty-state"><h2>' + 'Nothing due in this period' + '</h2><p>' +
+    'No key result is due in “' + esc(periodLabel(p)) + '”. Choose another period or “Entire plan”.' + '</p></section>';
+  const allKrs = []; objs.forEach(([,o]) => krsIn(o, p).forEach(k => allKrs.push(k)));
+  const done = allKrs.filter(k => krPct(k) >= 1).length, open = allKrs.filter(k => krPct(k) === 0).length, work = allKrs.length - done - open;
+  const total = avg(objs.map(([,o]) => objPct(o, p)));
+  const w = n => (n / allKrs.length * 100).toFixed(2) + '%';
+  const sDone = ' achieved', sWork = ' in progress', sOpen = ' not started';
+  const rows = objs.map(([id, o]) => {
+    const pp = objPct(o, p), a = ampOf(o), n = krsIn(o, p).length;
+    return '<button class="orow" data-act="jump" data-id="' + esc(id) + '" aria-label="' + esc((o.nr ? o.nr + ' ' : '') + tx(o, 'titel')) + ': ' + pctTxt(pp) + ', ' + ampL(a) + '">' +
+      '<span class="orow-l"><span class="onr">' + esc(o.nr || '·') + '</span><span class="otx"><strong>' + esc(tx(o, 'bereich') || tx(o, 'titel')) + '</strong><small>' + nKR(n) + ', ' + ampL(a) + '</small></span></span>' +
+      '<span class="otrack"><span class="amp-' + a + '" style="width:' + (pp*100).toFixed(1) + '%"></span></span>' +
+      '<span class="opct">' + pctTxt(pp) + '</span></button>';
+  }).join('');
+  const chart = '<section class="chart" aria-label="' + 'Progress per objective' + '">' +
+    '<div class="chart-top"><div class="total"><b>' + pctTxt(total) + '</b><span>' + 'Average of all objectives, ' + esc(periodLabel(p)) + '</span></div>' +
+    '<div class="krmix"><div class="krmix-bar" role="img" aria-label="' + done + sDone + ', ' + work + sWork + ', ' + open + sOpen + '">' +
+      '<span class="k-done" style="width:' + w(done) + '"></span><span class="k-work" style="width:' + w(work) + '"></span><span class="k-open" style="width:' + w(open) + '"></span></div>' +
+      '<div class="krmix-leg"><span><span class="amp-dot k-done"></span>' + done + sDone + '</span><span><span class="amp-dot k-work"></span>' + work + sWork + '</span><span><span class="amp-dot k-open"></span>' + open + sOpen + '</span><span>' + 'of ' + allKrs.length + ' Key Results</span></div></div></div>' +
+    '<div class="axis"><span></span><div><span>0</span><span>25</span><span>50</span><span>75</span><span>' + '100%' + '</span></div><span></span></div>' +
+    '<div class="orows">' + rows + '</div>' +
+    '<p class="legend">' + 'Bar colour shows the status from the last check-in:' + ' ' + AMP_KEYS.map(k => '<span><span class="amp-dot amp-' + k + '"></span>' + ampL(k) + '</span>').join('') + '. Click to jump to the objective.' + '</p></section>';
+  return tools + chart + '<div class="objs">' + objs.map(e => objCard(e, p)).join('') + '</div>';
+}
+
+function viewTeam(){
+  const people = peopleSorted(), p = S.period;
+  const tools = '<div class="toolbar"><div><h2 class="h2">Team</h2><p class="muted">' + 'Key results per person, ' + esc(periodLabel(p)) + '.</p></div><div class="tb-actions">' + periodSelect() +
+    (canWrite() ? '<button class="btn" data-act="addPerson">' + 'Add person' + '</button>' : '') + '</div></div>';
+  if (!people.length) return tools + '<section class="empty-state"><h2>' + 'No team set up yet' + '</h2><p>' + 'Add your team members so you can assign key results.' + '</p>' + (canWrite() ? '<button class="btn" data-act="addPerson">' + 'Add first person' + '</button>' : '') + '</section>';
+  const cards = people.map(([pid, pe]) => {
+    const ks = []; Object.values(S.okrs).forEach(o => krsIn(o, p).forEach(k => { if (krOwner(k, o) === pid) ks.push(k); }));
+    const pp = avg(ks.map(krPct));
+    return '<a class="pcard" href="#person-' + esc(pid) + '"><strong>' + esc(tx(pe, 'name')) + '</strong><small>' + esc(tx(pe, 'rolle')) + '</small>' +
+      '<div class="bar"><span style="width:' + ((pp||0)*100).toFixed(1) + '%"></span></div><div class="pnum"><span>' + nKR(ks.length) + '</span><span>' + pctTxt(pp) + '</span></div></a>';
+  }).join('');
+  return tools + '<div class="people">' + cards + '</div>';
+}
+
+function viewPerson(pid){
+  const pe = S.team[pid];
+  if (!pe) return '<section class="empty-state"><h2>' + 'Person not found' + '</h2><p>' + 'This person was removed or the link is out of date.' + '</p><a class="btn ghost" href="#team">' + 'Back to team' + '</a></section>';
+  const p = S.period;
+  const mine = objsSorted().filter(([,o]) => krsIn(o, p).some(k => krOwner(k, o) === pid));
+  const ks = []; mine.forEach(([,o]) => krsIn(o, p).forEach(k => { if (krOwner(k, o) === pid) ks.push(k); }));
+  const pp = avg(ks.map(krPct));
+  const nm = esc(tx(pe, 'name'));
+  return '<a class="back" href="#team">' + 'Back to team' + '</a>' +
+    '<div class="person-head"><div><h2 class="h2">' + nm + '</h2>' + (tx(pe, 'rolle') ? '<p class="muted">' + esc(tx(pe, 'rolle')) + '</p>' : '') + '</div>' +
+    '<div class="person-pct"><span class="big">' + pctTxt(pp) + '</span><span class="muted">' + nKR(ks.length) + ', ' + esc(periodLabel(p)) + '</span></div></div>' +
+    '<div class="toolbar">' + periodSelect() + '<div class="tb-actions">' +
+    (canWrite() ? '<button class="btn ghost" data-act="editPerson" data-id="' + esc(pid) + '">' + 'Edit person' + '</button><button class="btn" data-act="addOkr" data-owner="' + esc(pid) + '">' + 'Add objective' + '</button>' : '') + '</div></div>' +
+    (mine.length ? '<div class="objs">' + mine.map(e => objCard(e, p, pid)).join('') + '</div>'
+      : '<section class="empty-state"><h2>' + 'No key results' + '</h2><p>' +
+        nm + ' has no key results due in “' + esc(periodLabel(p)) + '”.' + '</p></section>');
+}
+
+function msItem([id, m]){
+  const linked = Object.values(S.okrs).filter(o => o.meilenstein === id);
+  const p = avg(linked.map(o => objPct(o) || 0));
+  const st = MS_KEYS.includes(m.status) ? m.status : 'offen';
+  const inner = '<span class="ms-st st-' + st + '">' + msL(st) + '</span><span class="ms-t">' + esc(tx(m, 'titel')) + '</span>' +
+    (tx(m, 'beschreibung') ? '<span class="ms-d">' + esc(tx(m, 'beschreibung')) + '</span>' : '') +
+    (linked.length ? '<span class="ms-p"><span class="bar"><span style="width:' + (p*100).toFixed(1) + '%"></span></span>' + linked.map(o => esc(o.nr || tx(o, 'titel'))).join(', ') + ', ' + pctTxt(p) + '</span>' : '');
+  const cls = 'ms' + (st === 'erreicht' ? ' done' : '');
+  return canWrite() ? '<button class="' + cls + '" data-act="editMs" data-id="' + esc(id) + '">' + inner + '</button>' : '<div class="' + cls + '">' + inner + '</div>';
+}
+
+function viewRoadmap(){
+  const st = startI(), ps = periods(), nowP = periodOfQuarter(curQuarter()), v = S.roadView;
+  const showO = v !== 'meilensteine', showM = v !== 'objectives';
+  const seg = '<div class="seg-ctl" role="group" aria-label="' + 'View' + '">' +
+    [['objectives','Objectives'],['meilensteine','Milestones'],['beides','Both']].map(([k,l]) => '<button data-act="roadView" data-id="' + k + '" aria-pressed="' + (v === k) + '">' + l + '</button>').join('') + '</div>';
+  const head = '<div class="toolbar"><div><h2 class="h2">Roadmap ' + rangeTxt(st, st+11) + '</h2><p class="muted">' + 'Year 1 by quarter, year 2 by half-year, year 3 as a whole.' + '</p></div><div class="tb-actions">' + seg +
+    (canWrite() ? (showM ? '<button class="btn ghost" data-act="addMs">' + 'Add milestone' + '</button>' : '') + '<button class="btn ghost" data-act="config">' + 'Planning start' + '</button>' : '') + '</div></div>';
+  const objs = showO ? objsSorted() : [];
+  const nRows = 2 + objs.length + (showM ? 1 : 0);
+  let g = '';
+  ps.forEach(p => { g += '<div class="colbg y' + p.yi + (p.key === nowP ? ' now' : '') + '" style="grid-column:' + (p.col+1) + '"></div>'; });
+  g += '<div class="rl" style="grid-row:1;grid-column:1"></div>';
+  [[1,'2 / span 4','by quarter'],[2,'6 / span 2','by half-year'],[3,'8','rough']].forEach(([yi, span, txt]) => {
+    g += '<div class="yr y' + yi + '" style="grid-row:1;grid-column:' + span + '"><b>' + 'Year ' + yi + '</b><small>' + rangeTxt(st + (yi-1)*4, st + yi*4 - 1) + ', ' + txt + '</small></div>';
+  });
+  g += '<div class="rl" style="grid-row:2;grid-column:1"></div>';
+  ps.forEach(p => { g += '<div class="ph" style="grid-row:2;grid-column:' + (p.col+1) + '"><span>' + p.label + '</span>' + (p.key === nowP ? '<span class="now-tag">' + 'current' + '</span>' : '') + '</div>'; });
+  let row = 3, outside = 0;
+  objs.forEach(([id, o]) => {
+    const byCol = {}, zwCol = {};
+    (o.krs || []).forEach(k => {
+      const pk = periodOfQuarter(krDue(k, o)); const c = pk ? periodIdx(pk) + 1 : 0;
+      if (!c) outside++; else (byCol[c] = byCol[c] || []).push(k);
+      (k.zwischen || []).forEach(z => { const zp = periodOfQuarter(z.q); const zc = zp ? periodIdx(zp) + 1 : 0; if (zc) (zwCol[zc] = zwCol[zc] || []).push({k, z}); });
+    });
+    const cols = [...new Set(Object.keys(byCol).concat(Object.keys(zwCol)).map(Number))].sort((a,b) => a-b);
+    g += '<div class="rl" style="grid-row:' + row + ';grid-column:1"><span><span class="onr">' + esc(o.nr || '') + '</span> <small>' + pctTxt(objPct(o)) + '</small></span><strong title="' + esc(tx(o, 'titel')) + '">' + esc(tx(o, 'bereich') || tx(o, 'titel')) + '</strong></div>';
+    if (cols.length) {
+      const a = cols[0], b = cols[cols.length-1];
+      let cells = '';
+      for (let c = a; c <= b; c++) {
+        cells += '<div>' + (zwCol[c] || []).map(({k, z}) => '<span class="zdot' + (reached(k, z.v) ? ' ok' : '') + '" title="' + zwWord() + ' ' + qLabel(z.q) + ': ' + num(z.v) + unitTxt(k) + ' – ' + esc(tx(k, 'titel')) + '"></span>').join('') +
+          (byCol[c] || []).map(k => { const pc = krPct(k); return '<span class="kdot' + (pc >= 1 ? ' done' : pc > 0 ? ' part' : '') + '" title="' + esc(tx(k, 'titel')) + ' (' + pctTxt(pc) + ')"></span>'; }).join('') + '</div>';
+      }
+      g += '<button class="span" data-act="jump" data-id="' + esc(id) + '" style="grid-row:' + row + ';grid-column:' + (a+1) + ' / ' + (b+2) + ';grid-template-columns:repeat(' + (b-a+1) + ',1fr)" aria-label="' + esc((o.nr ? o.nr + ' ' : '') + tx(o, 'titel')) + ', interim targets and key results from ' + ps[a-1].full + ' to ' + ps[b-1].full + '">' + cells + '</button>';
+    }
+    row++;
+  });
+  if (showM) {
+    const all = msSorted();
+    g += '<div class="rl rl-sec" style="grid-row:' + row + ';grid-column:1">' + 'Milestones' + '</div>';
+    ps.forEach(p => {
+      const items = all.filter(([,m]) => m.zeitraum === p.key).map(msItem).join('');
+      g += '<div class="mcell" style="grid-row:' + row + ';grid-column:' + (p.col+1) + '">' + (items || '<p class="col-empty">–</p>') + '</div>';
+    });
+  }
+  const hint = (showO && !objs.length) ? '<p class="hint">' + 'No objectives yet.' + '</p>' : (showM && !showO && !Object.keys(S.ms).length) ? '<p class="hint">' + 'No milestones yet. Start with the big stages of the next three years.' + '</p>' : '';
+  const leg = showO ? '<p class="road-leg"><span>' + 'Each bar runs from the first interim target or key result to the last key result due for an objective.' + '</span>' +
+    '<span><span class="kdot"></span>' + 'KR not started' + '</span><span><span class="kdot part"></span>' + 'KR in progress' + '</span><span><span class="kdot done"></span>' + 'KR achieved' + '</span>' +
+    '<span><span class="zdot"></span>' + 'Interim target open' + '</span><span><span class="zdot ok"></span>' + 'Interim target achieved' + '</span>' +
+    (outside ? '<span>' + outside + ' key results fall outside the planning period.' + '</span>' : '') + '</p>' : '';
+  return head + hint + '<div class="road-scroll"><div class="road" style="grid-template-rows:repeat(' + nRows + ',auto)">' + g + '</div></div>' + leg;
+}
+
+/* ---------- Dialogs ---------- */
+const dlg = $('#dlg'), form = $('#dlgForm');
+let onSubmit = null;
+function openDialog(html, submit){
+  form.innerHTML = html + '<p class="form-err" id="formErr" role="alert"></p>';
+  onSubmit = submit;
+  if (!dlg.open) dlg.showModal();
+  const f = form.querySelector('input:not([type=hidden]):not([type=radio]),textarea,select');
+  if (f) f.focus();
+}
+const formErr = m => { const e = $('#formErr'); if (e) e.textContent = m; return false; };
+const optTag = () => ' <span class="opt">(optional)</span>';
+function askConfirm(msg, label, yes){
+  openDialog('<h2>' + 'Really delete?' + '</h2><p class="dlg-sub">' + esc(msg) + '</p><div class="dlg-actions"><button class="btn ghost" value="cancel" formnovalidate>' + 'Cancel' + '</button><button class="btn danger-solid" value="save">' + esc(label) + '</button></div>', () => { yes(); });
+  return false;
+}
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const act = e.submitter ? e.submitter.value : 'save';
+  if (act === 'cancel') { dlg.close(); return; }
+  const ok = onSubmit ? onSubmit(new FormData(form), act) : true;
+  if (ok !== false) dlg.close();
+});
+const actions = (delLabel) => '<div class="dlg-actions">' + (delLabel ? '<button class="btn ghost danger left" value="delete" formnovalidate>' + delLabel + '</button>' : '') +
+  '<button class="btn ghost" value="cancel" formnovalidate>' + 'Cancel' + '</button><button class="btn" value="save">' + 'Save' + '</button></div>';
+
+function dlgPerson(id){
+  const p = id ? S.team[id] : {};
+  if (id && !p) return;
+  openDialog('<h2>' + (id ? 'Edit person' : 'Add person') + '</h2>' +
+    '<label for="f-name">Name</label><input id="f-name" name="name" required maxlength="80" value="' + esc(tx(p, 'name')) + '">' +
+    '<label for="f-rolle">' + 'Role' + optTag() + '</label><input id="f-rolle" name="rolle" maxlength="80" value="' + esc(tx(p, 'rolle')) + '" placeholder="' + 'e.g. engineering, sales, finance' + '">' +
+    actions(id ? 'Delete person' : ''),
+    (fd, act) => {
+      if (act === 'delete') {
+        const aff = Object.entries(S.okrs).filter(([,o]) => (o.krs || []).some(k => krOwner(k, o) === id));
+        const n = aff.reduce((s, [,o]) => s + o.krs.filter(k => krOwner(k, o) === id).length, 0);
+        const nm = tx(p, 'name');
+        return askConfirm(('Remove ' + nm + ' from the team?' + (n ? ' ' + n + ' key results will lose their owner and show as “No owner”.' : '')), 'Delete person', () => {
+          aff.forEach(([oid, o]) => { const c = clone(o); c.krs.forEach(k => { if (krOwner(k, o) === id) k.owner = ''; }); if (c.owner === id) c.owner = ''; put('okrs', oid, c); });
+          del('team', id);
+          location.hash = '#team';
+        });
+      }
+      const name = String(fd.get('name') || '').trim();
+      if (!name) return formErr('Please enter a name.');
+      const np = id ? clone(p) : {};
+      setTx(np, 'name', name); setTx(np, 'rolle', String(fd.get('rolle') || '').trim());
+      put('team', id || uid(), np);
+    });
+}
+
+function krRow(k, owner, due){
+  const people = peopleSorted();
+  return '<div class="kr-row"><input type="hidden" name="kid" value="' + esc(k.id) + '">' +
+    '<input name="kt" aria-label="Key Result" placeholder="' + 'Measurable outcome' + '" maxlength="200" value="' + esc(tx(k, 'titel')) + '">' +
+    '<button type="button" class="icon" data-act="rmKr" aria-label="' + 'Remove key result' + '">×</button>' +
+    '<div class="mini" aria-hidden="true"><span>Owner</span><span>' + 'Due' + '</span><span>Start</span><span>' + 'Target' + '</span><span>' + 'Unit' + '</span></div>' +
+    '<select name="ko" aria-label="Owner"><option value="">' + 'No owner' + '</option>' + people.map(([pid, p]) => '<option value="' + esc(pid) + '"' + (pid === owner ? ' selected' : '') + '>' + esc(tx(p, 'name')) + '</option>').join('') + '</select>' +
+    '<select name="kf" aria-label="' + 'Due' + '">' + allQuarters().map(q => '<option value="' + q + '"' + (q === due ? ' selected' : '') + '>' + 'due ' + qLabel(q) + '</option>').join('') + '</select>' +
+    '<input name="ks" type="number" step="any" aria-label="' + 'Start value' + '" placeholder="Start" value="' + esc(k.start ?? 0) + '">' +
+    '<input name="kz" type="number" step="any" aria-label="' + 'Target value' + '" placeholder="' + 'Target' + '" value="' + esc(k.ziel ?? '') + '">' +
+    '<input name="ke" aria-label="' + 'Unit' + '" placeholder="' + 'Unit' + '" maxlength="30" value="' + esc(tx(k, 'einheit')) + '">' +
+    '<input name="kzw" aria-label="' + 'Interim targets' + '" placeholder="' + 'Interim targets (optional), e.g. Q1 2027: 5; Q2 2027: 10' + '" maxlength="200" value="' + esc(zwTxt(k.zwischen)) + '"></div>';
+}
+let newKrDefaults = {owner:'', due:''};
+function dlgOkr(id, presetOwner){
+  const o = id ? S.okrs[id] : {krs: []};
+  if (!o) return;
+  const defOwner = presetOwner || '';
+  const defDue = (S.period && /^\d{4}-Q\d$/.test(S.period)) ? S.period : startQ();
+  newKrDefaults = {owner: defOwner, due: defDue};
+  const krs = (o.krs && o.krs.length) ? o.krs : [{id: uid(), titel:'', start:0, ziel:'', einheit:''}];
+  const ps = periods();
+  openDialog('<h2>' + (id ? 'Edit objective' : 'Add objective') + '</h2>' +
+    '<div class="two"><div><label for="f-nr">' + 'Code' + ' <span class="opt">(opt.)</span></label><input id="f-nr" name="nr" maxlength="8" value="' + esc(o.nr) + '" placeholder="O7"></div>' +
+    '<div><label for="f-titel">Objective</label><input id="f-titel" name="titel" required maxlength="200" value="' + esc(tx(o, 'titel')) + '" placeholder="' + 'What do we want to achieve?' + '"></div></div>' +
+    '<div class="three"><div><label for="f-ber">' + 'Area' + optTag() + '</label><input id="f-ber" name="bereich" maxlength="60" value="' + esc(tx(o, 'bereich')) + '" placeholder="' + 'e.g. market research' + '"></div>' +
+    '<div><label for="f-ms">' + 'Contributes to milestone' + optTag() + '</label><select id="f-ms" name="ms"><option value="">' + 'No milestone' + '</option>' +
+      msSorted().map(([mid, m]) => { const p = ps.find(x => x.key === m.zeitraum); return '<option value="' + esc(mid) + '"' + (mid === o.meilenstein ? ' selected' : '') + '>' + esc(tx(m, 'titel')) + (p ? ' (' + p.full + ')' : '') + '</option>'; }).join('') + '</select></div></div>' +
+    '<fieldset><legend>Key Results</legend><div id="krRows">' + krs.map(k => krRow(k, (k.titel || k.titel_en) ? krOwner(k, o) : defOwner, (k.titel || k.titel_en) ? krDue(k, o) : defDue)).join('') + '</div>' +
+      '<button type="button" class="btn ghost small" data-act="addKr">' + 'Add key result' + '</button></fieldset>' +
+    actions(''),
+    (fd) => {
+      const titel = String(fd.get('titel') || '').trim();
+      if (!titel) return formErr('Please name the objective.');
+      const ids = fd.getAll('kid'), t = fd.getAll('kt'), ow = fd.getAll('ko'), fa = fd.getAll('kf'), s = fd.getAll('ks'), z = fd.getAll('kz'), e = fd.getAll('ke'), zws = fd.getAll('kzw');
+      const old = {}; (o.krs || []).forEach(k => { old[k.id] = k; });
+      let bad = false;
+      const krsNew = ids.map((kid, i) => {
+        const tt = String(t[i] || '').trim(); if (!tt) return null;
+        const start = parseFloat(s[i]); const ziel = parseFloat(z[i]);
+        if (isNaN(ziel)) { bad = true; return null; }
+        const prev = old[kid], st = isNaN(start) ? 0 : start;
+        const k = prev ? clone(prev) : {id: kid, ist: st, verlauf: []};
+        setTx(k, 'titel', tt); setTx(k, 'einheit', String(e[i] || '').trim());
+        Object.assign(k, {owner: String(ow[i] || ''), faellig: String(fa[i] || ''), start: st, ziel, zwischen: parseZw(zws[i])});
+        if (k.ist == null) k.ist = st;
+        return k;
+      }).filter(Boolean);
+      if (bad) return formErr('Every key result needs a target value.');
+      if (!krsNew.length) return formErr('Please add at least one key result.');
+      const n = id ? clone(o) : {ampel: 'gruen', checkins: [], erstellt: today()};
+      setTx(n, 'titel', titel); setTx(n, 'bereich', String(fd.get('bereich') || '').trim());
+      Object.assign(n, {nr: String(fd.get('nr') || '').trim(), meilenstein: String(fd.get('ms') || ''), krs: krsNew, ampel: ampOf(o)});
+      delete n.owner; delete n.quartal;
+      put('okrs', id || uid(), n);
+    });
+}
+
+function dlgCheckin(id){
+  const o = S.okrs[id]; if (!o) return;
+  const a = ampOf(o);
+  openDialog('<h2>Check-in</h2><p class="dlg-sub">' + esc((o.nr ? o.nr + ': ' : '') + tx(o, 'titel')) + '</p>' +
+    (o.krs || []).map(k => '<div class="ck-kr"><label for="v-' + esc(k.id) + '">' + esc(tx(k, 'titel')) + '<small>' + esc(personName(krOwner(k, o)) || 'No owner') + ', due ' + qLabel(krDue(k, o)) + ', target ' + num(k.ziel) + unitTxt(k) + '</small></label>' +
+      '<input id="v-' + esc(k.id) + '" name="v-' + esc(k.id) + '" type="number" step="any" value="' + esc(k.ist ?? k.start) + '"></div>').join('') +
+    '<fieldset><legend>' + 'How is the objective doing?' + '</legend><div class="amp-opts">' +
+      AMP_KEYS.map(k => '<label><input type="radio" name="ampel" value="' + k + '"' + (k === a ? ' checked' : '') + '><span class="amp-dot amp-' + k + '"></span>' + ampL(k) + '</label>').join('') +
+    '</div></fieldset>' +
+    '<label for="f-text">' + 'Comment' + optTag() + '</label><textarea id="f-text" name="text" rows="3" maxlength="500" placeholder="' + 'What moved? Where are we stuck?' + '"></textarea>' +
+    actions(''),
+    (fd) => {
+      const n = clone(o), d = today();
+      n.krs.forEach(k => {
+        const v = parseFloat(fd.get('v-' + k.id));
+        if (!isNaN(v) && v !== +(k.ist ?? k.start)) { k.ist = v; k.verlauf = (k.verlauf || []).concat([{d, v}]).slice(-60); }
+      });
+      n.ampel = AMP_KEYS.includes(fd.get('ampel')) ? String(fd.get('ampel')) : 'gruen';
+      n.checkins = (n.checkins || []).concat([{d, ampel: n.ampel, text: String(fd.get('text') || '').trim()}]).slice(-60);
+      put('okrs', id, n);
+    });
+}
+
+function dlgMs(id){
+  const m = id ? S.ms[id] : {zeitraum: 'J1-Q1', status: 'offen'};
+  if (!m) return;
+  openDialog('<h2>' + (id ? 'Edit milestone' : 'Add milestone') + '</h2>' +
+    '<label for="f-mt">' + 'Milestone' + '</label><input id="f-mt" name="titel" required maxlength="140" value="' + esc(tx(m, 'titel')) + '" placeholder="' + 'e.g. first pilot measurement completed' + '">' +
+    '<div class="three"><div><label for="f-zr">' + 'Period' + '</label><select id="f-zr" name="zeitraum">' +
+      periods().map(p => '<option value="' + p.key + '"' + (p.key === m.zeitraum ? ' selected' : '') + '>' + p.full + '</option>').join('') + '</select></div>' +
+    '<div><label for="f-st">Status</label><select id="f-st" name="status">' +
+      MS_KEYS.map(k => '<option value="' + k + '"' + (k === m.status ? ' selected' : '') + '>' + msL(k) + '</option>').join('') + '</select></div></div>' +
+    '<label for="f-mb">' + 'Description' + optTag() + '</label><textarea id="f-mb" name="beschreibung" rows="3" maxlength="400">' + esc(tx(m, 'beschreibung')) + '</textarea>' +
+    actions(id ? 'Delete milestone' : ''),
+    (fd, act) => {
+      if (act === 'delete') {
+        return askConfirm('Delete milestone “' + tx(m, 'titel') + '”? Linked objectives are kept.', 'Delete milestone', () => del('ms', id));
+      }
+      const titel = String(fd.get('titel') || '').trim();
+      if (!titel) return formErr('Please name the milestone.');
+      const n = id ? clone(m) : {};
+      setTx(n, 'titel', titel); setTx(n, 'beschreibung', String(fd.get('beschreibung') || '').trim());
+      Object.assign(n, {zeitraum: String(fd.get('zeitraum')), status: String(fd.get('status'))});
+      put('ms', id || uid(), n);
+    });
+}
+
+function dlgConfig(){
+  const [cy, cq] = startQ().split('-');
+  openDialog('<h2>' + 'Planning start' + '</h2><p class="dlg-sub">' + 'The first quarter of the roadmap. Year 1 covers the four quarters from here; years 2 and 3 follow automatically.' + '</p>' +
+    '<div class="three"><div><label for="f-sq">' + 'Quarter' + '</label><select id="f-sq" name="q">' + ['Q1','Q2','Q3','Q4'].map(q => '<option' + (q === cq ? ' selected' : '') + '>' + q + '</option>').join('') + '</select></div>' +
+    '<div><label for="f-sj">' + 'Year' + '</label><input id="f-sj" name="j" type="number" min="2020" max="2100" required value="' + cy + '"></div></div>' +
+    actions(''),
+    (fd) => {
+      const j = parseInt(fd.get('j'), 10), q = String(fd.get('q'));
+      if (isNaN(j) || j < 2020 || j > 2100) return formErr('Please enter a year between 2020 and 2100.');
+      const c = Object.assign({}, S.config, {startQuartal: j + '-' + q}); delete c.startJahr;
+      put('config', 'main', c);
+    });
+}
+
+/* ---------- Events ---------- */
+let toastT = null;
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 4200); }
+function jump(id){
+  const go = () => { const el = document.getElementById('obj-' + id); if (!el) return false; el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); return true; };
+  if (route().v !== 'uebersicht') { S.period = 'all'; location.hash = '#uebersicht'; setTimeout(go, 60); } else if (!go()) { S.period = 'all'; render(); setTimeout(go, 30); }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id;
+  switch (b.dataset.act) {
+    case 'addPerson': dlgPerson(); break;
+    case 'editPerson': dlgPerson(id); break;
+    case 'addOkr': if (!peopleSorted().length) { location.hash = '#team'; toast('Set up the team first.'); } else dlgOkr(null, b.dataset.owner); break;
+    case 'editOkr': dlgOkr(id); break;
+    case 'delOkr': { const o = S.okrs[id]; if (o) { const nm = (o.nr ? o.nr + ': ' : '') + tx(o, 'titel'); askConfirm('Delete objective “' + nm + '” with all key results and check-ins? This cannot be undone.', 'Delete objective', () => del('okrs', id)); } break; }
+    case 'checkin': dlgCheckin(id); break;
+    case 'addMs': dlgMs(); break;
+    case 'editMs': dlgMs(id); break;
+    case 'config': dlgConfig(); break;
+    case 'jump': jump(id); break;
+    case 'roadView': S.roadView = id; try { localStorage.setItem('roadView', id); } catch(err) {} render(); break;
+    case 'addKr': $('#krRows').insertAdjacentHTML('beforeend', krRow({id: uid(), titel:'', start:0, ziel:'', einheit:''}, newKrDefaults.owner, newKrDefaults.due)); $('#krRows .kr-row:last-child input[name="kt"]').focus(); break;
+    case 'rmKr': { const rows = form.querySelectorAll('.kr-row'); if (rows.length > 1) b.closest('.kr-row').remove(); else formErr('An objective needs at least one key result.'); break; }
+  }
+});
+document.addEventListener('change', e => { if (e.target.id === 'psel') { S.period = e.target.value; render(); } });
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+init();
+})();
+</script>
+</body>
+</html>
+
+</body></html>
