@@ -1,0 +1,1100 @@
+/* Ported from docs/specs/Goals & Progress.html, scoped under .okr-app. Milestone styles removed. */
+.okr-app {
+  --bg: #edf0f0;
+  --surface: #ffffff;
+  --ink: #16232b;
+  --muted: #56666e;
+  --line: #c7d0d3;
+  --track: #dce2e4;
+  --accent: #1e4ed0;
+  --accent-soft: rgba(30, 78, 208, 0.12);
+  --accent-ink: #ffffff;
+  --ok: #23845a;
+  --warn: #b97d06;
+  --crit: #c03c28;
+  --focus: #1e4ed0;
+  color-scheme: light;
+  box-sizing: border-box;
+}
+@media (prefers-color-scheme: dark) {
+  .okr-app {
+    --bg: #121a1f;
+    --surface: #1a252b;
+    --ink: #e4ebee;
+    --muted: #98a8b0;
+    --line: #2e3d45;
+    --track: #28363d;
+    --accent: #7b98ff;
+    --accent-soft: rgba(123, 152, 255, 0.16);
+    --accent-ink: #0e1430;
+    --ok: #4cc08a;
+    --warn: #e3ae3a;
+    --crit: #f07560;
+    --focus: #9fb4ff;
+    color-scheme: dark;
+  }
+}
+.okr-app *,
+.okr-app *::before,
+.okr-app *::after {
+  box-sizing: inherit;
+}
+.okr-app {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.okr-app .wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px 72px;
+}
+.okr-app :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.okr-app a {
+  color: inherit;
+}
+.okr-app .muted {
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+.okr-app .opt {
+  font-weight: 400;
+  color: var(--muted);
+}
+.okr-app header.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 30px 0 16px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 24px;
+}
+.okr-app h1 {
+  font-size: clamp(30px, 5.5vw, 48px);
+  line-height: 0.95;
+  margin: 0;
+  font-weight: 800;
+  font-stretch: 74%;
+  letter-spacing: -0.01em;
+}
+.okr-app .okr-status {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.okr-app nav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.okr-app nav a {
+  text-decoration: none;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.okr-app nav a:hover {
+  color: var(--ink);
+}
+.okr-app nav a[aria-current="page"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+.okr-app .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+}
+.okr-app .tb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.okr-app .qsel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 0;
+}
+.okr-app .qsel select {
+  width: auto;
+}
+.okr-app .h2 {
+  font-size: clamp(24px, 3.6vw, 34px);
+  line-height: 1.05;
+  margin: 0;
+  font-weight: 800;
+  font-stretch: 78%;
+}
+.okr-app .h3 {
+  font-size: 20px;
+  font-weight: 800;
+  font-stretch: 85%;
+  margin: 0 0 12px;
+}
+.okr-app .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  text-decoration: none;
+  line-height: 1.2;
+}
+.okr-app .btn:hover {
+  filter: brightness(1.08);
+}
+.okr-app .btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.okr-app .btn.ghost:hover {
+  border-color: var(--ink);
+  filter: none;
+}
+.okr-app .btn.small {
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.okr-app .btn.danger {
+  color: var(--crit);
+}
+.okr-app .btn.danger-solid {
+  background: var(--crit);
+  color: #fff;
+}
+.okr-app .icon {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  width: 32px;
+  height: 38px;
+  cursor: pointer;
+}
+.okr-app .icon:hover {
+  color: var(--crit);
+  border-color: var(--crit);
+}
+.okr-app .chart {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px 22px 16px;
+  margin-bottom: 28px;
+}
+.okr-app .chart-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.okr-app .total b {
+  display: block;
+  font-size: clamp(44px, 7vw, 68px);
+  line-height: 0.9;
+  font-weight: 800;
+  font-stretch: 70%;
+  font-variant-numeric: tabular-nums;
+}
+.okr-app .total span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.okr-app .krmix {
+  flex: 1;
+  min-width: 240px;
+  max-width: 460px;
+}
+.okr-app .krmix-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--track);
+}
+.okr-app .krmix-bar span {
+  display: block;
+  height: 100%;
+}
+.okr-app .krmix-leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.okr-app .krmix-leg span {
+  display: inline-flex;
+  align-items: center;
+}
+.okr-app .k-done {
+  background: var(--ok);
+}
+.okr-app .k-work {
+  background: var(--accent);
+}
+.okr-app .k-open {
+  background: var(--line);
+}
+.okr-app .orows {
+  display: grid;
+  gap: 4px;
+}
+.okr-app .orow {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) 1fr 64px;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 6px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.okr-app .orow:hover {
+  background: var(--bg);
+}
+.okr-app .orow-l {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  min-width: 0;
+}
+.okr-app .onr {
+  font-weight: 800;
+  font-stretch: 75%;
+  font-size: 20px;
+  min-width: 30px;
+}
+.okr-app .otx {
+  min-width: 0;
+}
+.okr-app .otx strong {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.okr-app .otx small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.okr-app .otrack {
+  position: relative;
+  height: 26px;
+  background: var(--track);
+  border-radius: 4px;
+  overflow: hidden;
+  background-image: linear-gradient(
+    to right,
+    transparent calc(25% - 1px),
+    var(--surface) calc(25% - 1px),
+    var(--surface) 25%,
+    transparent 25%,
+    transparent calc(50% - 1px),
+    var(--surface) calc(50% - 1px),
+    var(--surface) 50%,
+    transparent 50%,
+    transparent calc(75% - 1px),
+    var(--surface) calc(75% - 1px),
+    var(--surface) 75%,
+    transparent 75%
+  );
+}
+.okr-app .otrack > span {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+}
+.okr-app .opct {
+  text-align: right;
+  font-weight: 800;
+  font-stretch: 80%;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.okr-app .axis {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) 1fr 64px;
+  gap: 16px;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.okr-app .axis div {
+  display: flex;
+  justify-content: space-between;
+}
+.okr-app .tl-green {
+  background: var(--ok);
+}
+.okr-app .tl-yellow {
+  background: var(--warn);
+}
+.okr-app .tl-red {
+  background: var(--crit);
+}
+.okr-app .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 12px 6px 0;
+}
+.okr-app .legend span {
+  display: inline-flex;
+  align-items: center;
+}
+.okr-app .objs {
+  display: grid;
+  gap: 16px;
+}
+.okr-app .obj {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--ok);
+  border-radius: 8px;
+  padding: 18px 20px;
+  scroll-margin-top: 16px;
+}
+.okr-app .obj-yellow {
+  border-left-color: var(--warn);
+}
+.okr-app .obj-red {
+  border-left-color: var(--crit);
+}
+.okr-app .obj.flash {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.okr-app .obj-h {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 14px;
+  align-items: baseline;
+}
+.okr-app .obj-h .onr {
+  font-size: 28px;
+}
+.okr-app .obj-h h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.okr-app .obj-pct {
+  font-weight: 800;
+  font-stretch: 80%;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.okr-app .obj-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 6px 0 14px;
+}
+.okr-app .tl-label {
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+}
+.okr-app .tl-t-green {
+  color: var(--ok);
+}
+.okr-app .tl-t-yellow {
+  color: var(--warn);
+}
+.okr-app .tl-t-red {
+  color: var(--crit);
+}
+.okr-app .tl-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+  flex: none;
+}
+.okr-app .krs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+.okr-app .kr-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.okr-app .kr-val {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.okr-app .kr-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.okr-app .who {
+  font-weight: 600;
+  color: var(--ink);
+}
+.okr-app .who.none {
+  color: var(--crit);
+}
+.okr-app .kr-vis {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.okr-app .bar {
+  flex: 1;
+  height: 8px;
+  background: var(--track);
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 40px;
+  position: relative;
+}
+.okr-app .bar i.tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--warn);
+}
+.okr-app .bar i.tick.ok {
+  background: var(--ok);
+}
+.okr-app .bar > span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  border-radius: 4px;
+}
+.okr-app .last {
+  font-size: 14px;
+  margin: 16px 0 0;
+}
+.okr-app details {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.okr-app summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.okr-app .hist {
+  margin: 8px 0 0;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.okr-app .hist li {
+  display: flex;
+  align-items: baseline;
+}
+.okr-app .obj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.okr-app .hidden-note {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 10px 0 0;
+}
+.okr-app .people {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+.okr-app .pcard {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  text-decoration: none;
+}
+.okr-app .pcard:hover {
+  border-color: var(--ink);
+}
+.okr-app .pcard strong {
+  display: block;
+  font-size: 17px;
+}
+.okr-app .pcard small {
+  color: var(--muted);
+}
+.okr-app .pcard .bar {
+  margin-top: 12px;
+}
+.okr-app .pcard .pnum {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.okr-app .back {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.okr-app .person-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.okr-app .person-pct {
+  text-align: right;
+}
+.okr-app .person-pct .big {
+  display: block;
+  font-size: clamp(36px, 6vw, 56px);
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums;
+}
+.okr-app .road-scroll {
+  overflow-x: auto;
+  margin-top: 8px;
+  padding-bottom: 6px;
+}
+.okr-app .road {
+  display: grid;
+  grid-template-columns: minmax(190px, 250px) repeat(7, minmax(96px, 1fr));
+  min-width: 920px;
+  position: relative;
+}
+.okr-app .road > * {
+  position: relative;
+  z-index: 1;
+}
+.okr-app .road .colbg {
+  z-index: 0;
+  grid-row: 1/-1;
+  margin: 0 3px;
+  border-radius: 8px;
+}
+.okr-app .colbg.y1 {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.okr-app .colbg.y2 {
+  border: 1.5px dashed var(--line);
+}
+.okr-app .colbg.y3 {
+  border: 1.5px dotted var(--line);
+}
+.okr-app .colbg.now {
+  border-color: var(--accent);
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+.okr-app .yr {
+  padding: 0 8px 8px;
+  margin: 0 3px 0;
+  border-bottom: 3px solid var(--ink);
+  background: var(--bg);
+}
+.okr-app .yr.y2 {
+  border-bottom: 2px dashed var(--ink);
+}
+.okr-app .yr.y3 {
+  border-bottom: 2px dotted var(--ink);
+}
+.okr-app .yr b {
+  display: block;
+  font-size: clamp(28px, 3.6vw, 42px);
+  line-height: 0.95;
+  font-weight: 800;
+  font-stretch: 68%;
+}
+.okr-app .yr.y2 b {
+  font-weight: 700;
+  opacity: 0.82;
+}
+.okr-app .yr.y3 b {
+  font-weight: 600;
+  opacity: 0.66;
+}
+.okr-app .yr small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.okr-app .ph {
+  padding: 10px 12px 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.okr-app .now-tag {
+  color: var(--accent);
+}
+.okr-app .rl {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--bg);
+  padding: 8px 12px 8px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.okr-app .rl .onr {
+  font-size: 17px;
+  min-width: 0;
+}
+.okr-app .rl strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.okr-app .rl small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.okr-app .rl-sec {
+  font-weight: 800;
+  font-stretch: 85%;
+  font-size: 16px;
+  padding-top: 16px;
+  justify-content: flex-start;
+}
+.okr-app .span {
+  align-self: center;
+  margin: 8px 6px;
+  display: grid;
+  min-height: 34px;
+  background: var(--accent-soft);
+  border: 1.5px solid var(--accent);
+  border-radius: 17px;
+  padding: 0 4px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.okr-app .span:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.okr-app .span > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex-wrap: wrap;
+  padding: 4px 2px;
+}
+.okr-app .kdot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+}
+.okr-app .kdot.done {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.okr-app .kdot.part {
+  background: linear-gradient(90deg, var(--accent) 50%, var(--surface) 50%);
+}
+.okr-app .zdot {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border: 2px solid var(--warn);
+  background: var(--surface);
+  margin: 0 2px;
+}
+.okr-app .zdot.ok {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.okr-app .span:hover .zdot {
+  border-color: var(--accent-ink);
+}
+.okr-app .span:hover .kdot {
+  border-color: var(--accent-ink);
+}
+.okr-app .col-empty {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+.okr-app .road-leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+  color: var(--muted);
+  margin: 10px 0 0;
+}
+.okr-app .road-leg span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.okr-app .hint {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 0 0 16px;
+  max-width: 70ch;
+}
+.okr-app .empty-state {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 28px;
+  max-width: 620px;
+}
+.okr-app .empty-state h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 800;
+  font-stretch: 80%;
+}
+.okr-app .empty-state p {
+  margin: 0 0 16px;
+  max-width: 60ch;
+}
+.okr-app .loading {
+  color: var(--muted);
+}
+.okr-app dialog {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0;
+  width: min(720px, calc(100vw - 24px));
+  max-height: calc(100dvh - 40px);
+}
+.okr-app dialog::backdrop {
+  background: rgb(10 20 25 / 0.5);
+}
+.okr-app .okr-form {
+  padding: 20px 22px 22px;
+}
+.okr-app .okr-form h2 {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 800;
+  font-stretch: 80%;
+}
+.okr-app .dlg-sub {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+.okr-app label,
+.okr-app legend {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 14px 0 4px;
+}
+.okr-app input,
+.okr-app select,
+.okr-app textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.okr-app textarea {
+  resize: vertical;
+}
+.okr-app fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.okr-app .two {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 0 12px;
+}
+.okr-app .three {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+.okr-app .kr-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) 76px 76px minmax(0, 1fr) 32px;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+.okr-app .kr-row input[name="kt"] {
+  grid-column: 1/6;
+}
+.okr-app .kr-row input[name="kzw"] {
+  grid-column: 1/-1;
+}
+.okr-app .kr-row .icon {
+  grid-column: 6;
+  grid-row: 1;
+}
+.okr-app .kr-row .mini {
+  grid-column: 1/-1;
+  font-size: 12px;
+  color: var(--muted);
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr) 76px 76px minmax(0, 1fr) 32px;
+  gap: 6px;
+  margin-bottom: -4px;
+}
+.okr-app .ck-kr {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+  margin-top: 10px;
+}
+.okr-app .ck-kr small {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+.okr-app .tl-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.okr-app .tl-opts label {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.okr-app .tl-opts input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.okr-app .tl-opts label:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--bg);
+}
+.okr-app .dlg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 22px;
+}
+.okr-app .dlg-actions .left {
+  margin-right: auto;
+}
+.okr-app .form-err {
+  color: var(--crit);
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+.okr-app .top-r {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.okr-app .okr-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  max-width: calc(100vw - 32px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 10;
+}
+.okr-app .okr-toast.show {
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  .okr-app .top-r {
+    align-items: flex-start;
+  }
+  .okr-app .orow,
+  .okr-app .axis {
+    grid-template-columns: 1fr 56px;
+    gap: 6px 12px;
+  }
+  .okr-app .orow-l {
+    grid-column: 1/-1;
+  }
+  .okr-app .axis > span:first-child {
+    display: none;
+  }
+  .okr-app .axis div {
+    grid-column: 1;
+  }
+  .okr-app .two,
+  .okr-app .three {
+    grid-template-columns: 1fr;
+  }
+  .okr-app .kr-row {
+    grid-template-columns: 1fr 1fr 32px;
+  }
+  .okr-app .kr-row input[name="kt"] {
+    grid-column: 1/3;
+  }
+  .okr-app .kr-row input[name="kzw"] {
+    grid-column: 1/-1;
+  }
+  .okr-app .kr-row .icon {
+    grid-column: 3;
+  }
+  .okr-app .kr-row select,
+  .okr-app .kr-row input {
+    grid-column: auto;
+  }
+  .okr-app .kr-row .mini {
+    display: none;
+  }
+  .okr-app .rl {
+    min-width: 150px;
+  }
+  .okr-app .road {
+    grid-template-columns: minmax(150px, 170px) repeat(7, minmax(96px, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .okr-app .okr-toast {
+    transition: none;
+  }
+}
+.okr-app {
+  min-height: 100vh;
+}
+.okr-app .okr-status {
+  margin: 8px 0 0;
+}
+.okr-app .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.okr-app .interim {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 6px;
+}
+.okr-app .interim-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 32px;
+  gap: 6px;
+}
+.okr-app .okr-form .btn.left {
+  margin-right: auto;
+}
+.okr-app .kr-row > input:first-child {
+  grid-column: 1/6;
+}
+.okr-app .interim-row .icon {
+  grid-column: auto;
+  grid-row: auto;
+}
+@media (max-width: 760px) {
+  .okr-app .kr-row > input:first-child {
+    grid-column: 1/3;
+  }
+}

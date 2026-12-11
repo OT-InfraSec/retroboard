@@ -30,6 +30,7 @@ export function BoardList() {
       <header className="topbar">
         <h1>Retroboard</h1>
         <div className="row">
+          <Link href="/okr">Goals &amp; Progress</Link>
           <button className="link" onClick={rename} title="Change display name">
             {name}
           </button>
