@@ -10,7 +10,25 @@ $EDITOR config/teams.json   # the fixed list of teams
 docker compose up --build -d
 ```
 
-Open `PUBLIC_BASE_URL` (default http://localhost:3000). The browser asks for HTTP Basic Auth: any username, the password from `BASIC_AUTH_PASSWORD`. Database migrations run automatically on start. Backups of the `pgdata` volume are up to operations.
+Open `PUBLIC_BASE_URL` (default http://localhost:3000). The browser asks for HTTP Basic Auth: any username, the password from `BASIC_AUTH_PASSWORD`. Database migrations run automatically on start. Backups of the `pgdata` volume are up to operations. The app also has a nightly export job (below).
+
+## Nightly backup
+
+`npm run backup` writes one JSON file per UTC day to `BACKUP_DIR` (default `backups/`, mounted at `./backups` in Compose). Each file holds every board and the Goals & Progress plan, and is written with owner-only permissions.
+
+Retention, applied after each run:
+
+- every backup from the last 7 days is kept,
+- the newest backup of the previous calendar month and of the month before that is kept,
+- everything else is deleted. Files not named `retroboard-backup-YYYY-MM-DD.json` are never touched.
+
+Run it once a night from the host's crontab (the database is not exposed to the host, so the job runs inside the app container):
+
+```cron
+15 2 * * * cd /path/to/retroboard && docker compose exec -T app npm run backup >> backups/backup.log 2>&1
+```
+
+The container user must be able to write to `./backups`.
 
 ### Configuration
 

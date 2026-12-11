@@ -17,7 +17,7 @@ An interactive, real-time board for team retrospectives. Several people work on 
 | Language | English UI only. |
 | Persistence | Everything is stored permanently in **PostgreSQL**. Boards remain viewable weeks/months later. |
 | Personal data | None. No accounts, no email, no SSO. Display names are free-text metadata. |
-| Backups | Out of scope for the app (handled by operations). |
+| Backups | Nightly export of boards and OKR data to `backups/`, see README. Retention: last 7 days, newest of the last 2 months. |
 
 ### Tech stack
 
