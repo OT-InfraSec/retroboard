@@ -25,6 +25,9 @@ async function drag(page: Page, from: Locator, to: Locator) {
   await page.mouse.move(a.x + a.width / 2 + 10, a.y + a.height / 2 + 10, { steps: 3 });
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 10 });
   await page.mouse.up();
+  // dnd-kit swallows clicks for 50 ms after a drag ends (to suppress the click that follows a
+  // drop). A test can click faster than any user, so let that window pass.
+  await page.waitForTimeout(100);
 }
 
 test("retro flow with several participants", async ({ browser }) => {
