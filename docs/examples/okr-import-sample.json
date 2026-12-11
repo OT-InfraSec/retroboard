@@ -1,0 +1,82 @@
+{
+  "format": "retroboard-okr",
+  "version": 1,
+  "planStart": "2026-Q4",
+  "people": [
+    { "id": "a0000000-0000-4000-8000-000000000001", "name": "Ada Lovelace", "role": "Team lead" },
+    { "id": "a0000000-0000-4000-8000-000000000002", "name": "Alan Turing", "role": "Engineer" }
+  ],
+  "objectives": [
+    {
+      "id": "b0000000-0000-4000-8000-000000000001",
+      "code": "O1",
+      "title": "Make releases boring and fast",
+      "area": "Delivery",
+      "trafficLight": "yellow",
+      "createdAt": "2026-10-01T09:00:00.000Z",
+      "version": 1,
+      "keyResults": [
+        {
+          "id": "c0000000-0000-4000-8000-000000000001",
+          "title": "Deploy frequency",
+          "ownerId": "a0000000-0000-4000-8000-000000000001",
+          "due": "2026-Q4",
+          "start": 2,
+          "target": 10,
+          "current": 4,
+          "unit": "per week",
+          "interimTargets": [{ "quarter": "2026-Q4", "value": 6 }],
+          "valueEntries": [
+            { "at": "2026-10-15T10:00:00.000Z", "value": 3 },
+            { "at": "2026-11-15T10:00:00.000Z", "value": 4 }
+          ]
+        },
+        {
+          "id": "c0000000-0000-4000-8000-000000000002",
+          "title": "Change failure rate below 5 %",
+          "ownerId": "a0000000-0000-4000-8000-000000000002",
+          "due": "2026-Q4",
+          "start": 20,
+          "target": 5,
+          "current": 12,
+          "unit": "%",
+          "interimTargets": [],
+          "valueEntries": []
+        }
+      ],
+      "checkIns": [
+        {
+          "id": "d0000000-0000-4000-8000-000000000001",
+          "at": "2026-11-15T10:30:00.000Z",
+          "trafficLight": "yellow",
+          "comment": "Pipeline is faster, but two rollbacks last sprint.",
+          "author": "Ada Lovelace"
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000002",
+      "code": "O2",
+      "title": "Retros lead to real change",
+      "area": "Team",
+      "trafficLight": "green",
+      "createdAt": "2026-10-01T09:30:00.000Z",
+      "version": 1,
+      "keyResults": [
+        {
+          "id": "c0000000-0000-4000-8000-000000000003",
+          "title": "Retro actions closed within one sprint",
+          "ownerId": null,
+          "due": "2027-Q1",
+          "start": 0,
+          "target": 80,
+          "current": 55,
+          "unit": "%",
+          "interimTargets": [{ "quarter": "2026-Q4", "value": 60 }],
+          "valueEntries": [{ "at": "2026-11-20T10:00:00.000Z", "value": 55 }]
+        }
+      ],
+      "checkIns": []
+    }
+  ]
+}
