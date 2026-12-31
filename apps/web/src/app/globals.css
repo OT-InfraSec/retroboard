@@ -650,6 +650,26 @@ button.phase:hover:not(:disabled) {
   }
 }
 
+/* Takes no space: it lies over the top border of the crazy ideas below it. */
+.ideas-edge {
+  position: relative;
+  top: 25px;
+  z-index: 1;
+  height: 16px;
+  margin: 0 20px -16px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.ideas-edge::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 24px);
+  top: 5px;
+  width: 48px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--muted);
+}
 .crazy-ideas {
   margin: 32px 20px 40px;
   padding-top: 20px;
@@ -790,6 +810,10 @@ button.phase:hover:not(:disabled) {
 }
 
 @media (max-width: 760px) {
+  .ideas-edge {
+    top: 17px;
+    margin-inline: 12px;
+  }
   .crazy-ideas {
     margin: 24px 12px 32px;
   }

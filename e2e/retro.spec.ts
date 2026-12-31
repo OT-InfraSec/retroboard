@@ -251,3 +251,39 @@ test("owner offline: temporary owner, then the owner returns and declines", asyn
 
   for (const p of [owner, alice, bob]) await p.context().close();
 });
+
+test("the upper edge of the crazy ideas can be moved and is remembered", async ({ browser }) => {
+  const page = await join(browser, "Edda");
+  await page.getByRole("button", { name: "New board" }).click();
+  await page.getByRole("button", { name: "Create board" }).click();
+  await page.waitForURL(/\/boards\//);
+  await page.setViewportSize({ width: 1200, height: 1000 });
+
+  const handle = page.getByRole("separator", { name: "Position of the crazy ideas" });
+  const edge = async () => (await page.locator(".crazy-ideas").boundingBox())!.y;
+  const dragTo = async (y: number) => {
+    const box = (await handle.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, y, { steps: 10 });
+    await page.mouse.up();
+  };
+  const stored = () => page.evaluate(() => localStorage.getItem("retroboard.crazyIdeasTop"));
+  const initial = await edge();
+
+  await dragTo(600);
+  await expect.poll(async () => Math.abs((await edge()) - 600)).toBeLessThan(12);
+  expect(Number(await stored())).toBeCloseTo((await edge()) / 10, 0);
+
+  await page.reload();
+  await expect.poll(async () => Math.abs((await edge()) - 600)).toBeLessThan(12);
+
+  // Above the cards: the handle stops there and only that position is saved.
+  await dragTo(20);
+  expect(await edge()).toBeGreaterThan(200);
+  expect(Number(await stored())).toBeCloseTo((await edge()) / 10, 0);
+
+  await handle.dblclick();
+  expect(await stored()).toBeNull();
+  await expect.poll(edge).toBe(initial);
+});
