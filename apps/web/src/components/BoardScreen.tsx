@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { BoardView, Phase } from "@retroboard/domain";
 import { useMe } from "@/lib/me";
 import { useBoardSocket, type Sender } from "@/lib/socket";
@@ -8,6 +8,7 @@ import { Columns } from "./Columns";
 import { CrazyIdeas } from "./CrazyIdeas";
 import { Dialog } from "./Dialog";
 import { Discuss } from "./Discuss";
+import { IdeasEdge } from "./IdeasEdge";
 import { Presence } from "./Presence";
 
 const PHASES: { id: Phase; label: string }[] = [
@@ -25,6 +26,7 @@ export function BoardScreen({ boardId }: { boardId: string }) {
   /** In Discuss each viewer sees either the current topic or the crazy ideas list. */
   const [showIdeas, setShowIdeas] = useState(false);
   const discussing = view?.phase === "discuss";
+  const boardBody = useRef<HTMLDivElement>(null);
 
   useEffect(() => setShowIdeas(false), [discussing]);
 
@@ -121,7 +123,7 @@ export function BoardScreen({ boardId }: { boardId: string }) {
         <div className="banner">You are the temporary owner of this board.</div>
       )}
 
-      <div className="board-body">
+      <div className="board-body" ref={boardBody}>
         <div className="board-main">
           {discussing && (
             <div className="row discuss-switch" role="group" aria-label="Discussion view">
@@ -159,6 +161,7 @@ export function BoardScreen({ boardId }: { boardId: string }) {
         </div>
       </div>
 
+      {!(discussing && showIdeas) && <IdeasEdge body={boardBody} />}
       <CrazyIdeas showList={!discussing || showIdeas} />
       {view.viewer.ownerReturnPrompt && <OwnerReturn view={view} act={act} />}
       {message && (

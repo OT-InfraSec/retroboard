@@ -1,4 +1,5 @@
 "use client";
+import { SURPRISE_ID } from "@retroboard/domain";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, type Meta } from "@/lib/api";
@@ -50,6 +51,7 @@ export function CreateBoard({ onClose }: { onClose: () => void }) {
           <label>
             Template
             <select value={template} onChange={(e) => setTemplate(e.target.value)}>
+              <option value={SURPRISE_ID}>🎲 Surprise me</option>
               {meta.templates.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}

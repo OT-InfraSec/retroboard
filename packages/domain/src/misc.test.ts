@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { composeIssue, deepLink, defaultIssueTitle } from "./issues";
 import { searchBoards, sortBoards } from "./list";
 import { createBoard } from "./board";
-import { TEMPLATES, columnTone } from "./templates";
+import { TEMPLATES, columnHint, columnTone, pickSurprise } from "./templates";
 import { ALICE, newState } from "./testing";
 
 const DAY = 86_400_000;
@@ -88,6 +88,21 @@ describe("board creation", () => {
     expect(columnTone(" stop ", 0)).toBe("red");
     expect(columnTone("Custom", 0)).toBe("red");
     expect(columnTone("Custom", 7)).toBe("green");
+  });
+
+  it("column names are unique across templates; hints follow names", () => {
+    const names = TEMPLATES.flatMap((t) => t.columns.map((c) => c.toLowerCase()));
+    expect(new Set(names).size).toBe(names.length);
+    for (const t of TEMPLATES) expect(t.hints).toHaveLength(t.columns.length);
+    expect(columnHint(" liftoff ")).toBe("What got off the ground?");
+    expect(columnHint("Custom")).toBeUndefined();
+  });
+
+  it("surprise avoids recent templates, falling back to all of them", () => {
+    const ids = TEMPLATES.map((t) => t.id);
+    expect(pickSurprise(ids.slice(0, -1), () => 0).id).toBe(ids.at(-1));
+    expect(pickSurprise(ids, () => 0).id).toBe(ids[0]);
+    expect(pickSurprise([], () => 0.999).id).toBe(ids.at(-1));
   });
 
   it("rejects unknown template / empty name", () => {

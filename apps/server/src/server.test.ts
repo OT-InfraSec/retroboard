@@ -180,7 +180,9 @@ describe("http", () => {
     const meta = (await (await c.api("GET", "/api/meta")).json()) as {
       templates: unknown[];
     };
-    expect(meta.templates).toHaveLength(5);
+    expect(meta.templates).toHaveLength(13);
+    const surprise = await c.api("POST", "/api/boards", { templateId: "surprise", name: "x" });
+    expect(surprise.status).toBe(201);
   });
 });
 

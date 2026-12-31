@@ -9,7 +9,7 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { useState } from "react";
-import type { BoardView, CardView } from "@retroboard/domain";
+import { columnHint, type BoardView, type CardView } from "@retroboard/domain";
 import { toneClass } from "@/lib/format";
 import type { Sender } from "@/lib/socket";
 import { AddCardForm } from "./AddCardForm";
@@ -127,6 +127,7 @@ export function Columns(props: {
                 </span>
               )}
             </header>
+            {columnHint(col.name) && <p className="col-hint muted small">{columnHint(col.name)}</p>}
             <div className="cards">
               {blocksOf(view.cards.filter((c) => c.columnId === col.id)).map((b) => (
                 <div key={b.key} className={b.groupId ? "group" : undefined}>

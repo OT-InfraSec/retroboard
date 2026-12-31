@@ -104,6 +104,18 @@ An interactive, real-time board for team retrospectives. Several people work on 
 | Mad / Sad / Glad | Mad · Sad · Glad |
 | 4Ls | Liked · Learned · Lacked · Longed For |
 | Sailboat | Wind · Anchor · Rocks · Island |
+| Space Mission | Liftoff · Space Junk · Black Hole · Next Planet |
+| Crime Scene | The Crime · Usual Suspects · Hero Witness · Case Closed |
+| Movie Night | Blockbuster · Plot Twist · Horror Scene · Sequel |
+| Kitchen Nightmares | Chef's Kiss · Burnt · Missing Ingredient · New Recipe |
+| Weather Report | Sunshine · Fog · Thunderstorm · Forecast |
+| Time Capsule | Keep Forever · Bury It · Letter to Future Us |
+| Superlatives | Best Surprise · Biggest Facepalm · Unsung Hero · Wildest Idea |
+| Three Wishes | First Wish · Second Wish · Third Wish · The Catch |
+
+Each template column shows a one-line prompt under its title. The prompt is matched by column name, so renaming a column drops it.
+
+**🎲 Surprise me** picks a random template, avoiding those of the four newest boards.
 
 ### 4.4 Editing a board (owner rights)
 - Rename the board.
@@ -301,6 +313,7 @@ The instance has one shared running list, available on the landing page and at t
 - Anyone with access can add an idea, edit its text/outcome/notes, select or deselect it, change its status, and archive or restore it. A display name is required when creating an idea and is stored as an author snapshot.
 - There is no automatic month or retro-cycle boundary. Multiple ideas can be selected simultaneously; selection means “carry into the next retro,” not a permanent ownership or completion state.
 - Selected ideas appear first, followed by other active ideas by submission time (newest first). `done` ideas always go to the bottom of the list, even when selected, and are shown semi-transparent. Archived ideas are shown separately and remain editable until restored.
+- On a retro board (not the landing page) each viewer can drag the line above the crazy ideas to set where their upper edge sits, as 20–90% of the window height. It is one value per browser, kept in local storage; double-click resets to the default layout. Cards that need more room push the ideas further down, and the handle stops there. It does not apply in the Discuss crazy ideas view.
 - In Discuss each participant switches, for themselves only, between the current topic and the crazy ideas list (current topic by default). The field for adding an idea stays visible in both.
 - Status is one of `proposed`, `in work`, `done`, or `abandoned`. Selection and status are otherwise independent. Selecting does not change status, and explicit deselection leaves status unchanged.
 - An unselected `done` or `abandoned` idea must be reopened to `in work` or `proposed` before it can be selected. Reopening a terminal idea always deselects it. `completed_at` is set when entering `done` and cleared only by reopening; moving from `done` to `abandoned` keeps it.

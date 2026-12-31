@@ -1,5 +1,12 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { createBoard, searchBoards, sortBoards, TEMPLATES } from "@retroboard/domain";
+import {
+  createBoard,
+  pickSurprise,
+  searchBoards,
+  sortBoards,
+  SURPRISE_ID,
+  TEMPLATES,
+} from "@retroboard/domain";
 import { CreateBoardRequest, SetNameRequest } from "@retroboard/protocol";
 import type { Config } from "./config";
 import type { BoardRepo } from "./db/repo";
@@ -25,6 +32,8 @@ export interface ApiDeps {
 }
 
 const MAX_BODY = 4096;
+/** How many of the newest boards' templates "Surprise me" avoids. */
+const SURPRISE_AVOIDS = 4;
 
 function sendJson(res: ServerResponse, status: number, body: unknown, cookies: string[] = []) {
   const existing = res.getHeader("Set-Cookie");
@@ -139,8 +148,12 @@ export async function handleApi(
       case "POST /api/boards": {
         const body = CreateBoardRequest.safeParse(await readJson(req));
         if (!body.success) return (sendJson(res, 400, { error: "Invalid request" }), true);
+        const templateId =
+          body.data.templateId === SURPRISE_ID
+            ? pickSurprise(await deps.repo.recentTemplateIds(SURPRISE_AVOIDS), Math.random).id
+            : body.data.templateId;
         const created = createBoard(
-          { ...body.data, ownerSessionId: session.sessionId },
+          { ...body.data, templateId, ownerSessionId: session.sessionId },
           { now: now(), newId },
         );
         if (!created.ok) return (sendJson(res, 400, { error: created.error.message }), true);
