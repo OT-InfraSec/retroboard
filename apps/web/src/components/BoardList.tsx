@@ -28,16 +28,23 @@ export function BoardList() {
 
   return (
     <main className="page">
-      <header className="topbar">
+      <header className="top">
         <h1>Retroboard</h1>
-        <div className="row">
-          <Link href="/okr">Goals &amp; Progress</Link>
-          <button className="link" onClick={rename} title="Change display name">
-            {name}
-          </button>
-          <button className="primary" onClick={() => setCreating(true)}>
-            New board
-          </button>
+        <div className="top-r">
+          <nav aria-label="Sections">
+            <Link href="/" aria-current="page">
+              Retro boards
+            </Link>
+            <Link href="/okr">Goals &amp; Progress</Link>
+          </nav>
+          <div className="row">
+            <button className="link" onClick={rename} title="Change display name">
+              {name}
+            </button>
+            <button className="primary" onClick={() => setCreating(true)}>
+              New board
+            </button>
+          </div>
         </div>
       </header>
       <input
