@@ -9,6 +9,8 @@ export interface BoardRepo {
   /** Persists the whole aggregate in one transaction (inserts if new). */
   save(board: Board): Promise<void>;
   listSummaries(): Promise<BoardSummary[]>;
+  /** Template ids of the newest boards, newest first. */
+  recentTemplateIds(limit: number): Promise<string[]>;
 }
 
 export function boardRepo(db: Db): BoardRepo {
@@ -71,6 +73,13 @@ export function boardRepo(db: Db): BoardRepo {
 
     save: (board) => db.transaction((q) => saveBoard(q, board)),
 
+    async recentTemplateIds(limit) {
+      const r = await db.query<Row>(
+        "SELECT template_id FROM boards ORDER BY created_at DESC LIMIT $1",
+        [limit],
+      );
+      return r.rows.map((b) => b.template_id as string);
+    },
     async listSummaries() {
       const r = await db.query<Row>("SELECT id, name, created_at, last_change_at FROM boards");
       return r.rows.map((b) => ({

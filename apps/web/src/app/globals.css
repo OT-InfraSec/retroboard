@@ -464,6 +464,9 @@ button.phase:hover:not(:disabled) {
   color: var(--ink);
   margin: 0;
 }
+.col-hint {
+  margin: 0;
+}
 .title-input {
   padding: 4px 8px;
 }

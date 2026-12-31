@@ -104,6 +104,18 @@ An interactive, real-time board for team retrospectives. Several people work on 
 | Mad / Sad / Glad | Mad · Sad · Glad |
 | 4Ls | Liked · Learned · Lacked · Longed For |
 | Sailboat | Wind · Anchor · Rocks · Island |
+| Space Mission | Liftoff · Space Junk · Black Hole · Next Planet |
+| Crime Scene | The Crime · Usual Suspects · Hero Witness · Case Closed |
+| Movie Night | Blockbuster · Plot Twist · Horror Scene · Sequel |
+| Kitchen Nightmares | Chef's Kiss · Burnt · Missing Ingredient · New Recipe |
+| Weather Report | Sunshine · Fog · Thunderstorm · Forecast |
+| Time Capsule | Keep Forever · Bury It · Letter to Future Us |
+| Superlatives | Best Surprise · Biggest Facepalm · Unsung Hero · Wildest Idea |
+| Three Wishes | First Wish · Second Wish · Third Wish · The Catch |
+
+Each template column shows a one-line prompt under its title. The prompt is matched by column name, so renaming a column drops it.
+
+**🎲 Surprise me** picks a random template, avoiding those of the four newest boards.
 
 ### 4.4 Editing a board (owner rights)
 - Rename the board.
