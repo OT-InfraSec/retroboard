@@ -4,6 +4,7 @@ import WebSocket from "ws";
 import type { BoardView } from "@retroboard/domain";
 import type { ServerMessage } from "@retroboard/protocol";
 import { createApp, type App } from "./server";
+import { crazyIdeasRepo } from "./db/crazy-ideas-repo";
 import { okrRepo } from "./db/okr-repo";
 import { boardRepo } from "./db/repo";
 import { testDb } from "./db/testing";
@@ -44,6 +45,7 @@ beforeAll(async () => {
     config,
     repo: boardRepo(db),
     okrRepo: okrRepo(db),
+    crazyIdeasRepo: crazyIdeasRepo(db),
     github,
     uiHandler: (_req, res) => void res.writeHead(200).end("ui"),
   });

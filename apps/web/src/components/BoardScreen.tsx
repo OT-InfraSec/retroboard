@@ -5,6 +5,7 @@ import type { BoardView, Phase } from "@retroboard/domain";
 import { useMe } from "@/lib/me";
 import { useBoardSocket, type Sender } from "@/lib/socket";
 import { Columns } from "./Columns";
+import { CrazyIdeas } from "./CrazyIdeas";
 import { Dialog } from "./Dialog";
 import { Discuss } from "./Discuss";
 import { Presence } from "./Presence";
@@ -21,6 +22,11 @@ export function BoardScreen({ boardId }: { boardId: string }) {
   const { view, status, error, clearError, receivedAt, send } = useBoardSocket(boardId, name);
   const [localError, setLocalError] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
+  /** In Discuss each viewer sees either the current topic or the crazy ideas list. */
+  const [showIdeas, setShowIdeas] = useState(false);
+  const discussing = view?.phase === "discuss";
+
+  useEffect(() => setShowIdeas(false), [discussing]);
 
   useEffect(() => {
     setHighlight(new URLSearchParams(location.search).get("topic"));
@@ -117,8 +123,22 @@ export function BoardScreen({ boardId }: { boardId: string }) {
 
       <div className="board-body">
         <div className="board-main">
-          {view.phase === "discuss" ? (
-            <Discuss view={view} receivedAt={receivedAt} send={send} act={act} />
+          {discussing && (
+            <div className="row discuss-switch" role="group" aria-label="Discussion view">
+              {[false, true].map((ideas) => (
+                <button
+                  key={String(ideas)}
+                  className={showIdeas === ideas ? "phase active" : "phase"}
+                  aria-pressed={showIdeas === ideas}
+                  onClick={() => setShowIdeas(ideas)}
+                >
+                  {ideas ? "Crazy ideas" : "Current topic"}
+                </button>
+              ))}
+            </div>
+          )}
+          {discussing ? (
+            !showIdeas && <Discuss view={view} receivedAt={receivedAt} send={send} act={act} />
           ) : (
             <Columns view={view} act={act} highlightTopic={highlight} />
           )}
@@ -139,6 +159,7 @@ export function BoardScreen({ boardId }: { boardId: string }) {
         </div>
       </div>
 
+      <CrazyIdeas showList={!discussing || showIdeas} />
       {view.viewer.ownerReturnPrompt && <OwnerReturn view={view} act={act} />}
       {message && (
         <div

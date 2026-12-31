@@ -2,6 +2,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { OkrSnapshot } from "@retroboard/okr-domain";
 import { createApp, type App } from "./server";
+import { crazyIdeasRepo } from "./db/crazy-ideas-repo";
 import { okrRepo, type OkrRepo } from "./db/okr-repo";
 import { boardRepo } from "./db/repo";
 import { testDb } from "./db/testing";
@@ -35,6 +36,7 @@ beforeAll(async () => {
     config,
     repo: boardRepo(db),
     okrRepo: repo,
+    crazyIdeasRepo: crazyIdeasRepo(db),
     github: { createIssue: async () => ({ number: 1, url: "u" }) },
     uiHandler: (_req, res) => void res.writeHead(200).end("ui"),
   });

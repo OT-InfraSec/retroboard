@@ -14,7 +14,7 @@ export default defineConfig({
   webServer: [
     { command: "node e2e/fake-github.mjs", cwd: "..", port: 4010, reuseExistingServer: false },
     {
-      command: "npm run build && npm run start",
+      command: "pnpm run build && pnpm run start",
       cwd: "..",
       port: PORT,
       timeout: 180_000,

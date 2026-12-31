@@ -18,6 +18,7 @@ import {
 import { ClientEnvelope, type ClientMessage, type ServerMessage } from "@retroboard/protocol";
 import type { BoardRepo } from "./db/repo";
 import { GithubError, type GithubClient } from "./github";
+import { enqueue, newBucket, parseJson, requestIdOf, sendJson, takeToken } from "./realtime";
 
 export interface Socket {
   send(data: string): void;
@@ -49,9 +50,6 @@ export interface HubDeps {
   newId?: () => string;
   log?: (msg: string, err?: unknown) => void;
 }
-
-const BURST = 20;
-const REFILL_PER_SEC = 5;
 
 export class Hub {
   private rooms = new Map<string, Promise<Room | null>>();
@@ -91,19 +89,8 @@ export class Hub {
     return p;
   }
 
-  /** Runs fn after all earlier work for this room; errors never break the queue. */
-  private run<T>(room: Room, fn: () => Promise<T>): Promise<T> {
-    const next = room.queue.then(fn, fn);
-    room.queue = next.catch(() => undefined);
-    return next;
-  }
-
   private send(conn: Conn, msg: ServerMessage) {
-    try {
-      conn.socket.send(JSON.stringify(msg));
-    } catch {
-      /* socket already closing */
-    }
+    sendJson(conn.socket, msg);
   }
 
   private broadcast(room: Room) {
@@ -135,8 +122,8 @@ export class Hub {
       return null;
     }
     const r = room;
-    const conn: Conn = { socket, sessionId, name, tokens: BURST, refilledAt: this.now() };
-    await this.run(r, async () => {
+    const conn: Conn = { socket, sessionId, name, ...newBucket(this.now()) };
+    await enqueue(r, async () => {
       const wasEmpty = r.conns.size === 0;
       const joined = joinBoard(r.board, sessionId, name, this.ctx());
       if (joined !== r.board) {
@@ -164,7 +151,7 @@ export class Hub {
   async disconnect(boardId: string, conn: Conn): Promise<void> {
     const room = await this.getRoom(boardId);
     if (!room) return;
-    await this.run(room, async () => {
+    await enqueue(room, async () => {
       if (!room.conns.delete(conn)) return;
       const stillOnline = [...room.conns].some((c) => c.sessionId === conn.sessionId);
       if (!stillOnline) room.presence = presenceDisconnect(room.presence, conn.sessionId);
@@ -187,25 +174,17 @@ export class Hub {
     const room = await this.getRoom(boardId);
     if (!room) return;
 
-    const now = this.now();
-    conn.tokens = Math.min(BURST, conn.tokens + ((now - conn.refilledAt) / 1000) * REFILL_PER_SEC);
-    conn.refilledAt = now;
-    if (conn.tokens < 1) return this.send(conn, { type: "error", message: "Too many requests" });
-    conn.tokens -= 1;
-
-    let json: unknown;
-    try {
-      json = JSON.parse(raw);
-    } catch {
-      return this.send(conn, { type: "error", message: "Invalid message" });
-    }
+    const json = parseJson(raw);
+    const fail = (message: string) =>
+      this.send(conn, { type: "error", message, requestId: requestIdOf(json) });
+    if (!takeToken(conn, this.now())) return fail("Too many requests");
     const parsed = ClientEnvelope.safeParse(json);
-    if (!parsed.success) return this.send(conn, { type: "error", message: "Invalid message" });
+    if (!parsed.success) return fail("Invalid message");
     const { requestId, ...msg } = parsed.data as { requestId?: string } & ClientMessage;
 
     if (msg.type === "createIssue") return this.createIssue(room, conn, msg, requestId);
 
-    await this.run(room, async () => {
+    await enqueue(room, async () => {
       const action = toAction(msg, conn.name);
       const result = applyAction(
         { board: room.board, presence: room.presence },
@@ -236,7 +215,7 @@ export class Hub {
     requestId: string | undefined,
   ) {
     const fail = (message: string) => this.send(conn, { type: "error", message, requestId });
-    const draft = await this.run(room, async () => {
+    const draft = await enqueue(room, async () => {
       const b = room.board;
       if (isReadOnly(b, this.now())) return fail("Board is read-only");
       if (b.phase !== "discuss") return fail("Issues are created in Discuss");
@@ -259,7 +238,7 @@ export class Hub {
       return fail(err instanceof GithubError ? err.message : "Could not create the GitHub issue");
     }
 
-    await this.run(room, async () => {
+    await enqueue(room, async () => {
       const result = applyAction(
         { board: room.board, presence: room.presence },
         { type: "addIssue", topicId: msg.topicId, ...created, title: draft.title },
@@ -287,7 +266,7 @@ export class Hub {
     for (const p of [...this.rooms.values()]) {
       const room = await p.catch(() => null);
       if (!room) continue;
-      await this.run(room, async () => {
+      await enqueue(room, async () => {
         const ro = isReadOnly(room.board, this.now());
         if (ro === room.readOnly) return;
         room.readOnly = ro;

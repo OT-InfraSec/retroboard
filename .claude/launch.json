@@ -10,7 +10,7 @@
         "GITHUB_REPO=acme/planning",
         "PUBLIC_BASE_URL=http://localhost:3000",
         "DATABASE_URL=pglite:",
-        "npm",
+        "pnpm",
         "run",
         "dev"
       ],

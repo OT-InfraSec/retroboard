@@ -17,7 +17,7 @@ An interactive, real-time board for team retrospectives. Several people work on 
 | Language | English UI only. |
 | Persistence | Everything is stored permanently in **PostgreSQL**. Boards remain viewable weeks/months later. |
 | Personal data | None. No accounts, no email, no SSO. Display names are free-text metadata. |
-| Backups | Nightly export of boards and OKR data to `backups/`, see README. Retention: last 7 days, newest of the last 2 months. |
+| Backups | Nightly export of boards, OKR data, and crazy ideas (including archived ideas) to `backups/`, see README. Retention: last 7 days, newest of the last 2 months. |
 
 ### Tech stack
 
@@ -46,8 +46,11 @@ An interactive, real-time board for team retrospectives. Several people work on 
 | **Temporary owner** | A session that took over owner rights while the owner was offline (see §5). |
 | **Owner rights** | The set of owner-only actions listed in §5.4. |
 | **Discussion order** | The sequence in which topics are presented in the Discuss phase (see §6.3). |
-| **Read-only** | A board state in which no changes are possible (see §7). |
-| **Activity / change** | Any persisted modification: card created/edited/deleted/moved/grouped, issue created, board or column renamed, column added/removed/reordered, phase changed. Viewing is **not** activity. |
+| **Read-only** | A board state in which board and feedback changes are not possible (see §7). Global crazy-idea actions remain available (see §13). |
+| **Activity / change** | Any persisted board modification: card created/edited/deleted/moved/grouped, issue created, board or column renamed, column added/removed/reordered, phase changed. Viewing is **not** activity. Crazy-idea changes are tracked separately. |
+| **Crazy idea of the month** | An instance-wide proposal in the shared running list; “of the month” is the feature name, not an automatic calendar boundary. |
+| **Selected crazy idea** | A crazy idea currently marked to carry into the next retro. Multiple ideas may be selected at once. |
+| **Archived crazy idea** | A soft-deleted idea retained for history and restorable through the archived section. |
 
 ---
 
@@ -201,7 +204,7 @@ The board is always in exactly one phase: **Write**, **Group**, **Discuss**, or 
 - A board becomes **read-only automatically 24 hours after its last change** (measured on the server).
 - The owner can also **set read-only manually** at any time.
 - Only the holder of owner rights can **reopen** a read-only board (while the owner is offline, whoever holds owner rights per §5.2/§5.3).
-- In read-only state nothing can be changed: no card creation/editing/deletion, no grouping, no phase changes, no renames, no issue creation. The board remains fully viewable.
+- In read-only state no board or feedback changes are possible: no card creation/editing/deletion, no grouping, no phase changes, no renames, no issue creation. The board remains fully viewable. Global crazy-idea creation, editing, selection, status, outcome/notes, archive, and restore actions remain available as described in §13.
 - Reopening counts as a change (resets the 24-hour window).
 
 ---
@@ -291,7 +294,23 @@ Delivered as a `docker-compose.yml` with app and PostgreSQL services.
 
 ---
 
-## 13. Out of scope for the MVP (later)
+## 13. Crazy ideas of the month
+
+The instance has one shared running list, available on the landing page and at the bottom of every retro board, including Done and read-only boards. It is not scoped to a team or board and is not inserted into the Discuss feedback-card order.
+
+- Anyone with access can add an idea, edit its text/outcome/notes, select or deselect it, change its status, and archive or restore it. A display name is required when creating an idea and is stored as an author snapshot.
+- There is no automatic month or retro-cycle boundary. Multiple ideas can be selected simultaneously; selection means “carry into the next retro,” not a permanent ownership or completion state.
+- Selected ideas appear first, followed by other active ideas by submission time (newest first). `done` ideas always go to the bottom of the list, even when selected, and are shown semi-transparent. Archived ideas are shown separately and remain editable until restored.
+- In Discuss each participant switches, for themselves only, between the current topic and the crazy ideas list (current topic by default). The field for adding an idea stays visible in both.
+- Status is one of `proposed`, `in work`, `done`, or `abandoned`. Selection and status are otherwise independent. Selecting does not change status, and explicit deselection leaves status unchanged.
+- An unselected `done` or `abandoned` idea must be reopened to `in work` or `proposed` before it can be selected. Reopening a terminal idea always deselects it. `completed_at` is set when entering `done` and cleared only by reopening; moving from `done` to `abandoned` keeps it.
+- Edits are patches: only changed fields are sent, each with a hash of the value the editor started from. A field changed by someone else in the meantime is rejected, nothing is saved, and the editor chooses between their own and the current value. Edits of different fields merge.
+- Idea text, outcome and notes accept English and German characters only (ASCII, `ÄÖÜäöüßẞ`, `§ ° €` and common typographic quotes and dashes).
+- Archiving is soft deletion, not permanent deletion. Archived ideas retain their status and selection fields and can be edited, selected, or restored.
+- Selection provenance records the retro from which the selection was made, or null for a landing-page selection. It does not scope access or make the idea a board/feedback card. Open pages receive shared live updates.
+- The current-state ideas are included in nightly backups, including archived rows.
+
+## 14. Out of scope for the MVP (later)
 
 - Shared, live-editable **notes per topic** (and real collaborative editing); notes would then also be included in issue bodies.
 - **End-of-discussion summary** (topics, time spent, issues).
