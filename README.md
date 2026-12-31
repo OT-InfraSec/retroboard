@@ -6,7 +6,6 @@ Real-time board for team retrospectives: **Write → Group → Discuss → Done*
 
 ```bash
 cp .env.example .env        # then edit the values
-$EDITOR config/teams.json   # the fixed list of teams
 docker compose up --build -d
 ```
 
@@ -39,7 +38,6 @@ The container user must be able to write to `./backups`.
 | `GITHUB_REPO`         | Target repository, `owner/name`                                                   |
 | `PUBLIC_BASE_URL`     | Public URL, used for deep links in issues; `https://` also marks cookies `Secure` |
 | `DATABASE_URL`        | Postgres connection string (set by compose)                                       |
-| `TEAMS_FILE`          | Optional path to the teams JSON (default `config/teams.json`)                     |
 
 Put the app behind a TLS-terminating reverse proxy that forwards WebSocket upgrades; Basic Auth sends the password with every request.
 

@@ -25,7 +25,6 @@ export interface ParticipantView {
 
 export interface BoardView {
   id: string;
-  teamId: string;
   name: string;
   phase: Phase;
   readOnly: boolean;
@@ -112,7 +111,6 @@ export function projectBoard(
 
   return {
     id: board.id,
-    teamId: board.teamId,
     name: board.name,
     phase: board.phase,
     readOnly: isReadOnly(board, now),

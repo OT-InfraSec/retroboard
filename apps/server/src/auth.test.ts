@@ -37,18 +37,16 @@ describe("config", () => {
     PUBLIC_BASE_URL: "https://retro.example/",
     DATABASE_URL: "postgres://x",
   };
-  const file = () => JSON.stringify({ teams: ["Alpha", " Beta "] });
 
   it("loads, trims and normalises", () => {
-    const c = loadConfig(env, file);
-    expect(c.teams).toEqual(["Alpha", "Beta"]);
+    const c = loadConfig(env);
     expect(c.publicBaseUrl).toBe("https://retro.example");
     expect(c.port).toBe(3000);
   });
 
   it("lists all problems at once", () => {
-    expect(() => loadConfig({ GITHUB_REPO: "bad" }, () => "{}")).toThrow(
-      /BASIC_AUTH_PASSWORD[\s\S]*GITHUB_TOKEN[\s\S]*owner\/name[\s\S]*teams/,
+    expect(() => loadConfig({ GITHUB_REPO: "bad" })).toThrow(
+      /BASIC_AUTH_PASSWORD[\s\S]*GITHUB_TOKEN[\s\S]*owner\/name/,
     );
   });
 });

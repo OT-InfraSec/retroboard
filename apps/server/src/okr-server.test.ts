@@ -25,7 +25,6 @@ beforeAll(async () => {
     githubRepo: "acme/planning",
     publicBaseUrl: "https://retro.example",
     databaseUrl: "",
-    teams: ["Alpha"],
   };
   app = createApp({
     config,

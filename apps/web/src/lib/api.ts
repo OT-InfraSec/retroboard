@@ -12,9 +12,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 export interface Meta {
-  teams: string[];
   templates: Template[];
-  defaultNames: Record<string, string>;
 }
 
 export const api = {
@@ -23,6 +21,6 @@ export const api = {
   meta: () => request<Meta>("GET", "/api/meta"),
   boards: (q: string) =>
     request<{ boards: BoardSummary[] }>("GET", `/api/boards?q=${encodeURIComponent(q)}`),
-  createBoard: (input: { teamId: string; templateId: string; name: string }) =>
+  createBoard: (input: { templateId: string; name: string }) =>
     request<{ id: string }>("POST", "/api/boards", input),
 };

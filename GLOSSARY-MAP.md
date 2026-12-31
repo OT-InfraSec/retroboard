@@ -9,5 +9,5 @@
 ## Relationships
 
 - **OKR → Retro boards**: OKR reuses the retro Session's display name to record the Author of a Check-in. Crazy ideas also snapshot that display name, but OKRs share no other data with retro boards.
-- **Crazy ideas → Retro boards**: Crazy ideas are instance-wide, not a Team or Board aggregate. A retro ID is optional selection provenance only, never an access or feedback-card relationship.
-- The retro **Team** (a config-file entry) and the OKR **Person** are unrelated concepts.
+- **Crazy ideas → Retro boards**: Crazy ideas are instance-wide, not a Board aggregate. A retro ID is optional selection provenance only, never an access or feedback-card relationship.
+- Retro boards have no team concept.

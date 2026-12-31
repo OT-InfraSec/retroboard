@@ -10,8 +10,8 @@ An interactive, real-time board for team retrospectives. Several people work on 
 
 | Aspect | Decision |
 |---|---|
-| Users | Internal tool for a fixed set of teams (currently two). Up to ~20 people concurrently on one board. |
-| Visibility | Everything is public to everyone who passes authentication. Teams can see each other's boards. |
+| Users | Internal tool. Up to ~20 people concurrently on one board. |
+| Visibility | Everything is public to everyone who passes authentication. |
 | Hosting | Self-hosted via **Docker Compose**. A single server instance; no horizontal scaling. |
 | Platform | Web app, **responsive** (desktop and phone). |
 | Language | English UI only. |
@@ -34,8 +34,8 @@ An interactive, real-time board for team retrospectives. Several people work on 
 
 | Term | Meaning |
 |---|---|
-| **Board** | One retrospective. Belongs to a team, has a name, a set of columns and cards. |
-| **Team** | An entry from the fixed team list in the config file. Used for the default board name and shown with the board. |
+| **Board** | One retrospective. Has a name, a set of columns and cards. |
+| **Retro date** | The day the retrospective takes place, as written in the board name. A board may have none. |
 | **Template** | A predefined set of columns chosen when creating a board. |
 | **Column** | A category on the board (e.g. "Start"). |
 | **Card** | One item written by a participant: text + author display name. |
@@ -82,17 +82,16 @@ An interactive, real-time board for team retrospectives. Several people work on 
 ## 4. Boards
 
 ### 4.1 Board list (landing page)
-- Lists **all boards** of all teams.
+- Lists **all boards**.
 - **Sort order:** by **creation calendar day**, newest first. Within the same creation day, the board with the **most recent change** comes first (boards without changes after creation sort by creation time).
 - **Search** by board name (substring, case-insensitive).
-- No filters and no extra details in the list (name is enough; team may be part of the name).
+- No filters and no extra details in the list (name is enough).
 - Clicking an entry opens the board.
 
 ### 4.2 Creating a board
 - Fields:
-  - **Team** — selected from the configured team list (required).
   - **Template** — one of the templates in §4.3 (required).
-  - **Name** — required; pre-filled with `<Team> Retro – <YYYY-MM-DD>` and editable.
+  - **Name** — required; pre-filled with `Retro – <YYYY-MM-DD>` and editable.
 - The creating session becomes the **owner**.
 - A new board starts in the **Write** phase.
 - Boards are typically created about a week before the meeting so people can add cards in advance.
@@ -201,7 +200,9 @@ The board is always in exactly one phase: **Write**, **Group**, **Discuss**, or 
 
 ## 7. Read-only
 
-- A board becomes **read-only automatically 24 hours after its last change** (measured on the server).
+- A board becomes **read-only automatically 24 hours after its last change** (measured on the server), but **never before its retro date has ended**.
+  - The retro date is read from the board name as `YYYY-MM-DD` or `DD.MM.YYYY` (two-digit day and month), anywhere in the name. Impossible dates are ignored; with several, the latest counts. It ends at midnight **UTC**. There is no limit on how far ahead it may be.
+  - Without a date in the name, only the 24-hour rule applies. Renaming the board takes effect immediately.
 - The owner can also **set read-only manually** at any time.
 - Only the holder of owner rights can **reopen** a read-only board (while the owner is offline, whoever holds owner rights per §5.2/§5.3).
 - In read-only state no board or feedback changes are possible: no card creation/editing/deletion, no grouping, no phase changes, no renames, no issue creation. The board remains fully viewable. Global crazy-idea creation, editing, selection, status, outcome/notes, archive, and restore actions remain available as described in §13.
@@ -270,7 +271,6 @@ The board is always in exactly one phase: **Write**, **Group**, **Discuss**, or 
 | GitHub repository | env var | `GITHUB_REPO=acme/planning` |
 | Public base URL (for deep links) | env var | `PUBLIC_BASE_URL=https://retro.internal.example` |
 | Database connection | env var | `DATABASE_URL` |
-| Teams list | config file | `teams: [Alpha, Beta]` |
 
 Delivered as a `docker-compose.yml` with app and PostgreSQL services.
 
@@ -286,7 +286,7 @@ Delivered as a `docker-compose.yml` with app and PostgreSQL services.
   - Timer accumulation and persistence.
   - Card edit/delete permissions per phase and read-only.
   - Column removal moving cards right (or left for the last column); minimum one column.
-  - Auto read-only after 24 h without changes; manual read-only and reopen.
+  - Auto read-only after 24 h without changes and not before the retro date; manual read-only and reopen.
   - Board list sorting (creation day, then most recent change) and search.
   - GitHub issue title default (first sentence, ~50 chars) and body composition (cards, description, deep link), `retro` label.
 - **End-to-end tests** for the main flow with multiple clients:

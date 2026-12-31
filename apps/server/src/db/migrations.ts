@@ -162,6 +162,11 @@ export const MIGRATIONS: { id: string; sql: string }[] = [
         WHERE selected_in_retro IS NOT NULL;
     `,
   },
+  {
+    // Boards no longer belong to a team. The column stays so existing values are kept.
+    id: "004_optional_board_team",
+    sql: `ALTER TABLE boards ALTER COLUMN team_id DROP NOT NULL;`,
+  },
 ];
 
 export async function migrate(db: Db): Promise<void> {

@@ -42,7 +42,6 @@ describe("buildBackup", () => {
   it("includes every board with its cards and the OKR plan", async () => {
     const board: Board = {
       id: "b1",
-      teamId: "Alpha",
       name: "Sprint 1",
       templateId: "startStopContinue",
       ownerSessionId: "s1",
@@ -106,7 +105,7 @@ describe("buildBackup", () => {
     const fake = {
       boards: {
         listSummaries: async (): Promise<BoardSummary[]> => [
-          { id: "gone", name: "x", teamId: "Alpha", createdAt: 0, lastChangeAt: 0 },
+          { id: "gone", name: "x", createdAt: 0, lastChangeAt: 0 },
         ],
         load: async () => null,
       },

@@ -26,7 +26,6 @@ export function boardRepo(db: Db): BoardRepo {
       ]);
       return {
         id,
-        teamId: b.team_id as string,
         name: b.name as string,
         templateId: b.template_id as string,
         ownerSessionId: b.owner_session_id as string,
@@ -73,13 +72,10 @@ export function boardRepo(db: Db): BoardRepo {
     save: (board) => db.transaction((q) => saveBoard(q, board)),
 
     async listSummaries() {
-      const r = await db.query<Row>(
-        "SELECT id, name, team_id, created_at, last_change_at FROM boards",
-      );
+      const r = await db.query<Row>("SELECT id, name, created_at, last_change_at FROM boards");
       return r.rows.map((b) => ({
         id: b.id as string,
         name: b.name as string,
-        teamId: b.team_id as string,
         createdAt: num(b.created_at),
         lastChangeAt: num(b.last_change_at),
       }));
@@ -89,15 +85,14 @@ export function boardRepo(db: Db): BoardRepo {
 
 async function saveBoard(q: Queryable, b: Board): Promise<void> {
   await q.query(
-    `INSERT INTO boards (id, team_id, name, template_id, owner_session_id, phase, read_only,
+    `INSERT INTO boards (id, name, template_id, owner_session_id, phase, read_only,
        created_at, last_change_at, current_topic_id, current_topic_started_at, discussion_order)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
-     ON CONFLICT (id) DO UPDATE SET name = $3, owner_session_id = $5, phase = $6, read_only = $7,
-       last_change_at = $9, current_topic_id = $10, current_topic_started_at = $11,
-       discussion_order = $12`,
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+     ON CONFLICT (id) DO UPDATE SET name = $2, owner_session_id = $4, phase = $5, read_only = $6,
+       last_change_at = $8, current_topic_id = $9, current_topic_started_at = $10,
+       discussion_order = $11`,
     [
       b.id,
-      b.teamId,
       b.name,
       b.templateId,
       b.ownerSessionId,
