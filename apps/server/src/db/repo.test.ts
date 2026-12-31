@@ -22,7 +22,7 @@ describe("boardRepo", () => {
   it("round-trips a board with cards, groups, discussion state, issues and participants", async () => {
     const repo = boardRepo(db);
     const created = createBoard(
-      { teamId: "Alpha", templateId: "mad-sad-glad", name: "R", ownerSessionId: "o" },
+      { templateId: "mad-sad-glad", name: "R", ownerSessionId: "o" },
       ctx,
     );
     if (!created.ok) throw new Error();

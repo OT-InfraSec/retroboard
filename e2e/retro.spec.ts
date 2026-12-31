@@ -109,6 +109,126 @@ test("retro flow with several participants", async ({ browser }) => {
   for (const p of [owner, alice, bob]) await p.context().close();
 });
 
+test("crazy ideas are shared and available on read-only retros", async ({ browser }) => {
+  const ada = await join(browser, "Ada crazy");
+  const ideaText = "Try a no-meeting retro";
+  await ada.getByLabel("Add a crazy idea").fill(ideaText);
+  await ada.getByRole("button", { name: "Add idea" }).click();
+  const idea = ada.locator(".crazy-card", { hasText: ideaText });
+  await expect(idea).toBeVisible();
+  await idea.getByRole("button", { name: "Select for next retro" }).click();
+  await expect(idea).toHaveClass(/selected/);
+  await idea.getByLabel("Status").selectOption("in work");
+  await expect(idea.getByLabel("Status")).toHaveValue("in work");
+
+  const grace = await join(browser, "Grace crazy");
+  const shared = grace.locator(".crazy-card", { hasText: ideaText });
+  await expect(shared).toBeVisible();
+  await expect(shared).toHaveClass(/selected/);
+
+  await ada.getByRole("button", { name: "New board" }).click();
+  await ada.getByRole("button", { name: "Create board" }).click();
+  await ada.waitForURL(/\/boards\//);
+  await expect(ada.getByRole("heading", { name: "Crazy idea of the month" })).toBeVisible();
+  await expect(ada.locator(".crazy-card", { hasText: ideaText })).toBeVisible();
+
+  ada.on("dialog", (dialog) => void dialog.accept());
+  await ada.getByRole("button", { name: "Set read-only" }).click();
+  await expect(ada.getByText("This board is read-only.")).toBeVisible();
+  const readOnlyIdeaText = "Try something on a read-only board";
+  await ada.getByLabel("Add a crazy idea").fill(readOnlyIdeaText);
+  await ada.getByRole("button", { name: "Add idea" }).click();
+  const readOnlyIdea = ada.locator(".crazy-card", { hasText: readOnlyIdeaText });
+  await expect(readOnlyIdea).toBeVisible();
+  await readOnlyIdea.getByRole("button", { name: "Select for next retro" }).click();
+  await expect(readOnlyIdea).toHaveClass(/selected/);
+
+  await readOnlyIdea.getByRole("button", { name: "Archive" }).click();
+  await ada.locator(".crazy-archived summary").click();
+  const archived = ada.locator(".crazy-card.archived", { hasText: readOnlyIdeaText });
+  await expect(archived).toBeVisible();
+  await archived.getByRole("button", { name: "Restore" }).click();
+  await expect(ada.locator(".crazy-card.archived")).toHaveCount(0);
+
+  for (const page of [ada, grace]) await page.context().close();
+});
+
+test("crazy idea changes appear live on open landing and board pages", async ({ browser }) => {
+  const ada = await join(browser, "Ada live");
+  const grace = await join(browser, "Grace live");
+  await ada.getByRole("button", { name: "New board" }).click();
+  await ada.getByRole("button", { name: "Create board" }).click();
+  await ada.waitForURL(/\/boards\//);
+
+  // Both pages are already open before anything changes: Ada on a board, Grace on the landing page.
+  const text = "Try a live retro";
+  await ada.getByLabel("Add a crazy idea").fill(text);
+  await ada.getByRole("button", { name: "Add idea" }).click();
+  const onBoard = ada.locator(".crazy-card", { hasText: text });
+  const onLanding = grace.locator(".crazy-card", { hasText: text });
+  await expect(onLanding).toBeVisible();
+
+  await onLanding.getByRole("button", { name: "Select for next retro" }).click();
+  await expect(onBoard).toHaveClass(/selected/);
+
+  // Grace starts editing, then Ada saves an outcome: neither edit may overwrite the other.
+  await onLanding.getByRole("button", { name: "Edit" }).click();
+  await onLanding.getByLabel("Notes").fill("Grace's notes");
+  await onBoard.getByRole("button", { name: "Edit" }).click();
+  await onBoard.getByLabel("Outcome").fill("Ada's outcome");
+  await onBoard.getByRole("button", { name: "Save changes" }).click();
+  await expect(onLanding.getByLabel("Outcome")).toHaveValue("Ada's outcome");
+  await onLanding.getByRole("button", { name: "Save changes" }).click();
+  await expect(onBoard).toContainText("Grace's notes");
+  await expect(onBoard).toContainText("Ada's outcome");
+
+  // The same field edited by both is reported instead of overwritten.
+  await onLanding.getByRole("button", { name: "Edit" }).click();
+  await onLanding.getByLabel("Notes").fill("Grace again");
+  await onBoard.getByRole("button", { name: "Edit" }).click();
+  await onBoard.getByLabel("Notes").fill("Ada was first");
+  await onBoard.getByRole("button", { name: "Save changes" }).click();
+  await expect(onLanding).toContainText("Changed by someone else");
+  await onLanding.getByRole("button", { name: "Keep mine" }).click();
+  await onLanding.getByRole("button", { name: "Save changes" }).click();
+  await expect(onBoard).toContainText("Grace again");
+
+  await ada.getByLabel("Add a crazy idea").fill("Emoji 🚀");
+  await expect(ada.getByRole("button", { name: "Add idea" })).toBeDisabled();
+
+  for (const page of [ada, grace]) await page.context().close();
+});
+
+test("discuss shows either the current topic or the crazy ideas", async ({ browser }) => {
+  const ada = await join(browser, "Ada discuss");
+  await ada.getByRole("button", { name: "New board" }).click();
+  await ada.getByRole("button", { name: "Create board" }).click();
+  await ada.waitForURL(/\/boards\//);
+  await ada.getByRole("button", { name: "Discuss", exact: true }).click();
+
+  const input = ada.getByLabel("Add a crazy idea");
+  const list = ada.locator(".crazy-lists");
+  await expect(ada.locator(".discuss")).toBeVisible();
+  await expect(list).toBeHidden();
+  await input.fill("Discuss in the garden");
+  await ada.getByRole("button", { name: "Add idea" }).click();
+  await expect(input).toHaveValue("");
+
+  await ada.getByRole("button", { name: "Crazy ideas", exact: true }).click();
+  await expect(ada.locator(".discuss")).toHaveCount(0);
+  await expect(input).toBeVisible();
+  const idea = list.locator(".crazy-card", { hasText: "Discuss in the garden" });
+  await expect(idea).toBeVisible();
+  await idea.getByLabel("Status").selectOption("done");
+  await expect(list.locator(".crazy-card").last()).toContainText("Discuss in the garden");
+  await expect(idea).toHaveClass(/done/);
+
+  await ada.getByRole("button", { name: "Current topic" }).click();
+  await expect(ada.locator(".discuss")).toBeVisible();
+  await expect(list).toBeHidden();
+  await ada.context().close();
+});
+
 test("owner offline: temporary owner, then the owner returns and declines", async ({ browser }) => {
   const owner = await join(browser, "Olga");
   await owner.getByRole("button", { name: "New board" }).click();

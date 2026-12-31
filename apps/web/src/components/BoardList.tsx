@@ -5,6 +5,7 @@ import type { BoardSummary } from "@retroboard/domain";
 import { api } from "@/lib/api";
 import { useMe } from "@/lib/me";
 import { CreateBoard } from "./CreateBoard";
+import { CrazyIdeas } from "./CrazyIdeas";
 
 export function BoardList() {
   const { name, rename } = useMe();
@@ -66,6 +67,7 @@ export function BoardList() {
           ))}
         </ul>
       )}
+      <CrazyIdeas />
       {creating && <CreateBoard onClose={() => setCreating(false)} />}
     </main>
   );

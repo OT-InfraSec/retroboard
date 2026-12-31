@@ -47,9 +47,9 @@ export type ServerMessage =
   | { type: "ok"; requestId?: string; issue?: { number: number; url: string; title: string } };
 
 export const CreateBoardRequest = z.object({
-  teamId: z.string().min(1).max(100),
   templateId: z.string().min(1).max(100),
   name: z.string().min(1).max(100),
 });
 export const SetNameRequest = z.object({ name: z.string().trim().min(1).max(50) });
 export * from "./okr";
+export * from "./crazy-ideas";

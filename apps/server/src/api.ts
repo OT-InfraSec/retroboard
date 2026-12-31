@@ -1,11 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import {
-  createBoard,
-  defaultBoardName,
-  searchBoards,
-  sortBoards,
-  TEMPLATES,
-} from "@retroboard/domain";
+import { createBoard, searchBoards, sortBoards, TEMPLATES } from "@retroboard/domain";
 import { CreateBoardRequest, SetNameRequest } from "@retroboard/protocol";
 import type { Config } from "./config";
 import type { BoardRepo } from "./db/repo";
@@ -20,7 +14,7 @@ import type { OkrSnapshot } from "@retroboard/okr-domain";
 import type { OkrRepo, OkrResult } from "./db/okr-repo";
 
 export interface ApiDeps {
-  config: Pick<Config, "teams" | "publicBaseUrl">;
+  config: Pick<Config, "publicBaseUrl">;
   repo: BoardRepo;
   okr: {
     repo: Pick<OkrRepo, "snapshot">;
@@ -130,11 +124,7 @@ export async function handleApi(
 
       case "GET /api/meta":
         sendJson(res, 200, {
-          teams: deps.config.teams,
           templates: TEMPLATES,
-          defaultNames: Object.fromEntries(
-            deps.config.teams.map((t) => [t, defaultBoardName(t, new Date(now()))]),
-          ),
         });
         return true;
 
@@ -149,8 +139,6 @@ export async function handleApi(
       case "POST /api/boards": {
         const body = CreateBoardRequest.safeParse(await readJson(req));
         if (!body.success) return (sendJson(res, 400, { error: "Invalid request" }), true);
-        if (!deps.config.teams.includes(body.data.teamId))
-          return (sendJson(res, 400, { error: "Unknown team" }), true);
         const created = createBoard(
           { ...body.data, ownerSessionId: session.sessionId },
           { now: now(), newId },

@@ -1,7 +1,6 @@
 export interface BoardSummary {
   id: string;
   name: string;
-  teamId: string;
   createdAt: number;
   lastChangeAt: number;
 }

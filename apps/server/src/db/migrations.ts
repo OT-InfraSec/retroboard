@@ -137,6 +137,36 @@ export const MIGRATIONS: { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    id: "003_crazy_ideas",
+    sql: `
+      CREATE TABLE crazy_ideas (
+        id uuid PRIMARY KEY,
+        idea_text text NOT NULL CHECK (char_length(idea_text) BETWEEN 1 AND 2000),
+        author text NOT NULL CHECK (char_length(author) BETWEEN 1 AND 100),
+        submitted_at bigint NOT NULL,
+        selected_at bigint,
+        selected_in_retro text REFERENCES boards(id) ON DELETE SET NULL,
+        status text NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed','in work','done','abandoned')),
+        outcome text NOT NULL DEFAULT '' CHECK (char_length(outcome) <= 2000),
+        notes text NOT NULL DEFAULT '' CHECK (char_length(notes) <= 2000),
+        completed_at bigint,
+        deleted_at bigint,
+        CONSTRAINT crazy_ideas_selection_check CHECK (
+          selected_at IS NOT NULL OR selected_in_retro IS NULL
+        )
+      );
+      CREATE INDEX crazy_ideas_list_idx ON crazy_ideas (deleted_at, submitted_at DESC);
+      CREATE INDEX crazy_ideas_selected_idx ON crazy_ideas (selected_at) WHERE selected_at IS NOT NULL;
+      CREATE INDEX crazy_ideas_selected_retro_idx ON crazy_ideas (selected_in_retro)
+        WHERE selected_in_retro IS NOT NULL;
+    `,
+  },
+  {
+    // Boards no longer belong to a team. The column stays so existing values are kept.
+    id: "004_optional_board_team",
+    sql: `ALTER TABLE boards ALTER COLUMN team_id DROP NOT NULL;`,
+  },
 ];
 
 export async function migrate(db: Db): Promise<void> {

@@ -4,6 +4,7 @@ import WebSocket from "ws";
 import type { BoardView } from "@retroboard/domain";
 import type { ServerMessage } from "@retroboard/protocol";
 import { createApp, type App } from "./server";
+import { crazyIdeasRepo } from "./db/crazy-ideas-repo";
 import { okrRepo } from "./db/okr-repo";
 import { boardRepo } from "./db/repo";
 import { testDb } from "./db/testing";
@@ -38,12 +39,12 @@ beforeAll(async () => {
     githubRepo: "acme/planning",
     publicBaseUrl: "https://retro.example",
     databaseUrl: "",
-    teams: ["Alpha", "Beta"],
   };
   app = createApp({
     config,
     repo: boardRepo(db),
     okrRepo: okrRepo(db),
+    crazyIdeasRepo: crazyIdeasRepo(db),
     github,
     uiHandler: (_req, res) => void res.writeHead(200).end("ui"),
   });
@@ -122,7 +123,6 @@ class Client {
 
 const createBoard = async (c: Client) => {
   const res = await c.api("POST", "/api/boards", {
-    teamId: "Alpha",
     templateId: "start-stop-continue",
     name: "Retro",
   });
@@ -176,18 +176,10 @@ describe("http", () => {
       boards: unknown[];
     };
     expect(none.boards).toHaveLength(0);
-    expect(
-      (await c.api("POST", "/api/boards", { teamId: "Nope", templateId: "4ls", name: "x" })).status,
-    ).toBe(400);
-    expect(
-      (await c.api("POST", "/api/boards", { teamId: "Alpha", templateId: "bad", name: "x" }))
-        .status,
-    ).toBe(400);
+    expect((await c.api("POST", "/api/boards", { templateId: "bad", name: "x" })).status).toBe(400);
     const meta = (await (await c.api("GET", "/api/meta")).json()) as {
-      teams: string[];
       templates: unknown[];
     };
-    expect(meta.teams).toEqual(["Alpha", "Beta"]);
     expect(meta.templates).toHaveLength(5);
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { composeIssue, deepLink, defaultIssueTitle } from "./issues";
 import { searchBoards, sortBoards } from "./list";
-import { createBoard, defaultBoardName } from "./board";
+import { createBoard } from "./board";
 import { TEMPLATES, columnTone } from "./templates";
 import { ALICE, newState } from "./testing";
 
@@ -11,7 +11,6 @@ describe("board list", () => {
   const b = (id: string, name: string, createdAt: number, lastChangeAt = createdAt) => ({
     id,
     name,
-    teamId: "A",
     createdAt,
     lastChangeAt,
   });
@@ -69,7 +68,7 @@ describe("board creation", () => {
   it("every template yields its columns; owner and write phase set", () => {
     for (const t of TEMPLATES) {
       const r = createBoard(
-        { teamId: "A", templateId: t.id, name: "n", ownerSessionId: "o" },
+        { templateId: t.id, name: "n", ownerSessionId: "o" },
         {
           now: 1,
           newId: (() => {
@@ -91,17 +90,10 @@ describe("board creation", () => {
     expect(columnTone("Custom", 7)).toBe("green");
   });
 
-  it("rejects unknown template / empty name; default name format", () => {
+  it("rejects unknown template / empty name", () => {
     const ctx = { now: 1, newId: () => "x" };
-    expect(
-      createBoard({ teamId: "A", templateId: "nope", name: "n", ownerSessionId: "o" }, ctx).ok,
-    ).toBe(false);
-    expect(
-      createBoard({ teamId: "A", templateId: "4ls", name: " ", ownerSessionId: "o" }, ctx).ok,
-    ).toBe(false);
-    expect(defaultBoardName("Alpha", new Date("2026-10-20T10:00:00Z"))).toBe(
-      "Alpha Retro – 2026-10-20",
-    );
+    expect(createBoard({ templateId: "nope", name: "n", ownerSessionId: "o" }, ctx).ok).toBe(false);
+    expect(createBoard({ templateId: "4ls", name: " ", ownerSessionId: "o" }, ctx).ok).toBe(false);
   });
 });
 

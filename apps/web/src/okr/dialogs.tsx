@@ -17,14 +17,15 @@ import {
 } from "@retroboard/okr-domain";
 import { useOptionalName } from "@/lib/me";
 import { num, TRAFFIC_LABEL } from "./format";
-import { OkrRequestError, useOkr } from "./store";
+import { useOkr } from "./store";
+import { RequestError } from "@/lib/request-socket";
 import { ConfirmDialog, OkrDialog, TrafficDot } from "./ui";
 
 const optTag = <span className="opt"> (optional)</span>;
 
 /** Turns a failed request into the text shown in the dialog. */
 const message = (e: unknown): string =>
-  e instanceof OkrRequestError ? e.message : "Saving failed. Please try again.";
+  e instanceof RequestError ? e.message : "Saving failed. Please try again.";
 
 /* ------------------------------ Person ------------------------------ */
 

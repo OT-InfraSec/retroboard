@@ -4,6 +4,7 @@ import WebSocket from "ws";
 import type { OkrServerMessage } from "@retroboard/protocol";
 import type { OkrSnapshot } from "@retroboard/okr-domain";
 import { createApp, type App } from "./server";
+import { crazyIdeasRepo } from "./db/crazy-ideas-repo";
 import { okrRepo } from "./db/okr-repo";
 import { boardRepo } from "./db/repo";
 import { testDb } from "./db/testing";
@@ -24,12 +25,12 @@ beforeAll(async () => {
     githubRepo: "acme/planning",
     publicBaseUrl: "https://retro.example",
     databaseUrl: "",
-    teams: ["Alpha"],
   };
   app = createApp({
     config,
     repo: boardRepo(db),
     okrRepo: okrRepo(db),
+    crazyIdeasRepo: crazyIdeasRepo(db),
     github: { createIssue: async () => ({ number: 1, url: "u" }) },
     uiHandler: (_req, res) => void res.writeHead(200).end("ui"),
   });

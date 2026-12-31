@@ -3,7 +3,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -18,99 +17,23 @@ import {
   type OkrSnapshot,
   type PeriodOption,
 } from "@retroboard/okr-domain";
-import type { OkrClientMessage, OkrErrorCode, OkrServerMessage } from "@retroboard/protocol";
+import type { OkrClientMessage, OkrServerMessage } from "@retroboard/protocol";
 import { useOptionalName } from "@/lib/me";
+import { useRequestSocket, type ConnectionStatus } from "@/lib/request-socket";
 
-export type OkrStatus = "connecting" | "open" | "reconnecting";
+export type OkrStatus = ConnectionStatus;
 type OkMessage = Extract<OkrServerMessage, { type: "ok" }>;
-
-export class OkrRequestError extends Error {
-  constructor(
-    message: string,
-    readonly code: OkrErrorCode | "connection",
-  ) {
-    super(message);
-  }
-}
 
 function useOkrSocket(identity: string) {
   const [snapshot, setSnapshot] = useState<OkrSnapshot | null>(null);
-  const [status, setStatus] = useState<OkrStatus>("connecting");
-  const wsRef = useRef<WebSocket | null>(null);
-  /** The display name the current socket was opened with. */
-  const wsIdentityRef = useRef<string | null>(null);
-  const pending = useRef(
-    new Map<string, { resolve: (m: OkMessage) => void; reject: (e: OkrRequestError) => void }>(),
-  );
-
-  useEffect(() => {
-    let stopped = false;
-    let attempt = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    const connect = () => {
-      const proto = location.protocol === "https:" ? "wss" : "ws";
-      const ws = new WebSocket(`${proto}://${location.host}/ws/okr`);
-      wsRef.current = ws;
-      wsIdentityRef.current = identity;
-      ws.onopen = () => {
-        attempt = 0;
-        setStatus("open");
-      };
-      ws.onmessage = (ev) => {
-        const msg = JSON.parse(ev.data as string) as OkrServerMessage;
-        if (msg.type === "okrState") setSnapshot(msg.snapshot);
-        else if (msg.type === "ok" && msg.requestId) {
-          pending.current.get(msg.requestId)?.resolve(msg);
-          pending.current.delete(msg.requestId);
-        } else if (msg.type === "error" && msg.requestId) {
-          pending.current.get(msg.requestId)?.reject(new OkrRequestError(msg.message, msg.code));
-          pending.current.delete(msg.requestId);
-        }
-      };
-      ws.onclose = () => {
-        if (wsRef.current === ws) wsRef.current = null;
-        for (const p of pending.current.values())
-          p.reject(new OkrRequestError("Connection lost", "connection"));
-        pending.current.clear();
-        if (stopped) return;
-        setStatus("reconnecting");
-        timer = setTimeout(connect, Math.min(10_000, 500 * 2 ** attempt++));
-      };
-    };
-    connect();
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-      wsRef.current?.close();
-    };
-    // A new display name needs a fresh connection: the server reads it when the socket opens.
-  }, [identity]);
-
-  const send = useCallback((msg: OkrClientMessage) => {
-    return new Promise<OkMessage>((resolve, reject) => {
-      const ws = wsRef.current;
-      if (!ws || ws.readyState !== WebSocket.OPEN)
-        return reject(new OkrRequestError("Not connected. Please try again.", "connection"));
-      const requestId = crypto.randomUUID();
-      pending.current.set(requestId, { resolve, reject });
-      ws.send(JSON.stringify({ ...msg, requestId }));
-    });
-  }, []);
-
-  /**
-   * Resolves once an open socket was created with the given display name. Used after the name
-   * changed, because the server reads the name when the socket opens.
-   */
-  const whenOpen = useCallback(async (identity: string) => {
-    for (let i = 0; i < 100; i++) {
-      if (wsRef.current?.readyState === WebSocket.OPEN && wsIdentityRef.current === identity)
-        return;
-      await new Promise((r) => setTimeout(r, 100));
-    }
-  }, []);
-
-  return { snapshot, status, send, whenOpen };
+  const socket = useRequestSocket<OkrClientMessage, OkrServerMessage>({
+    path: "/ws/okr",
+    identity,
+    onMessage: (msg) => {
+      if (msg.type === "okrState") setSnapshot(msg.snapshot);
+    },
+  });
+  return { snapshot, ...socket };
 }
 
 interface OkrContextValue {

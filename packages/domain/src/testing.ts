@@ -21,10 +21,7 @@ export function makeCtx(start = 1_000_000) {
 
 export function newState(templateId = "start-stop-continue", online: string[] = [OWNER]) {
   const t = makeCtx();
-  const created = createBoard(
-    { teamId: "Alpha", templateId, name: "Retro", ownerSessionId: OWNER },
-    t.ctx,
-  );
+  const created = createBoard({ templateId, name: "Retro", ownerSessionId: OWNER }, t.ctx);
   if (!created.ok) throw new Error("board");
   let presence = emptyPresence();
   for (const s of online) presence = connect(presence, s);

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Board, BoardSummary } from "@retroboard/domain";
 import type { OkrSnapshot } from "@retroboard/okr-domain";
 import type { Db } from "../db/db";
+import { crazyIdeasRepo } from "../db/crazy-ideas-repo";
 import { okrRepo } from "../db/okr-repo";
 import { boardRepo } from "../db/repo";
 import { testDb } from "../db/testing";
@@ -24,7 +25,11 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-const sources = () => ({ boards: boardRepo(db), okr: okrRepo(db) });
+const sources = () => ({
+  boards: boardRepo(db),
+  okr: okrRepo(db),
+  crazyIdeas: crazyIdeasRepo(db),
+});
 
 /** Creates an empty file per name, as if earlier nights had written them. */
 async function seed(names: string[]) {
@@ -37,7 +42,6 @@ describe("buildBackup", () => {
   it("includes every board with its cards and the OKR plan", async () => {
     const board: Board = {
       id: "b1",
-      teamId: "Alpha",
       name: "Sprint 1",
       templateId: "startStopContinue",
       ownerSessionId: "s1",
@@ -82,11 +86,26 @@ describe("buildBackup", () => {
     expect(payload.okr.planStart).toMatch(/^\d{4}-Q[1-4]$/);
   });
 
+  it("includes active and archived crazy ideas", async () => {
+    const repo = crazyIdeasRepo(db);
+    const active = await repo.create({ ideaText: "Active", author: "Ada" });
+    const archived = await repo.create({ ideaText: "Archived", author: "Grace" });
+    if (!active.ok || !archived.ok) throw new Error("could not create test ideas");
+    await repo.setArchived(archived.value.id, true);
+
+    const payload = await buildBackup(sources(), new Date("2026-12-11T02:00:00Z"));
+    expect(payload.crazyIdeas).toHaveLength(2);
+    expect(payload.crazyIdeas.find((idea) => idea.id === active.value.id)?.deletedAt).toBeNull();
+    expect(
+      payload.crazyIdeas.find((idea) => idea.id === archived.value.id)?.deletedAt,
+    ).not.toBeNull();
+  });
+
   it("skips a board that disappears between listing and loading", async () => {
     const fake = {
       boards: {
         listSummaries: async (): Promise<BoardSummary[]> => [
-          { id: "gone", name: "x", teamId: "Alpha", createdAt: 0, lastChangeAt: 0 },
+          { id: "gone", name: "x", createdAt: 0, lastChangeAt: 0 },
         ],
         load: async () => null,
       },
@@ -97,6 +116,7 @@ describe("buildBackup", () => {
           objectives: [],
         }),
       },
+      crazyIdeas: { list: async () => [] },
     };
     const payload = await buildBackup(fake, new Date("2026-12-11T02:00:00Z"));
     expect(payload.boards).toEqual([]);
@@ -114,6 +134,7 @@ describe("runBackup", () => {
     expect(parsed.format).toBe(BACKUP_FORMAT);
     expect(parsed.boards).toEqual([]);
     expect(parsed.okr.objectives).toEqual([]);
+    expect(parsed.crazyIdeas).toEqual([]);
   });
 
   it("writes the file with owner-only permissions", async () => {
@@ -174,6 +195,7 @@ describe("runBackup", () => {
         load: async () => null,
       },
       okr: { snapshot: async () => ({ planStart: "2026-Q4", people: [], objectives: [] }) },
+      crazyIdeas: { list: async () => [] },
     };
     await expect(
       runBackup({ dir, now: new Date("2026-12-11T02:00:00Z"), ...broken }),

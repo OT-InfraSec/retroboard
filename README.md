@@ -6,7 +6,6 @@ Real-time board for team retrospectives: **Write → Group → Discuss → Done*
 
 ```bash
 cp .env.example .env        # then edit the values
-$EDITOR config/teams.json   # the fixed list of teams
 docker compose up --build -d
 ```
 
@@ -14,7 +13,7 @@ Open `PUBLIC_BASE_URL` (default http://localhost:3000). The browser asks for HTT
 
 ## Nightly backup
 
-`npm run backup` writes one JSON file per UTC day to `BACKUP_DIR` (default `backups/`, mounted at `./backups` in Compose). Each file holds every board and the Goals & Progress plan, and is written with owner-only permissions.
+`pnpm run backup` writes one JSON file per UTC day to `BACKUP_DIR` (default `backups/`, mounted at `./backups` in Compose). Each file holds every board, the Goals & Progress plan, and all crazy ideas (including archived ideas), and is written with owner-only permissions.
 
 Retention, applied after each run:
 
@@ -25,7 +24,7 @@ Retention, applied after each run:
 Run it once a night from the host's crontab (the database is not exposed to the host, so the job runs inside the app container):
 
 ```cron
-15 2 * * * cd /path/to/retroboard && docker compose exec -T app npm run backup >> backups/backup.log 2>&1
+15 2 * * * cd /path/to/retroboard && docker compose exec -T app pnpm run backup >> backups/backup.log 2>&1
 ```
 
 The container user must be able to write to `./backups`.
@@ -39,23 +38,23 @@ The container user must be able to write to `./backups`.
 | `GITHUB_REPO`         | Target repository, `owner/name`                                                   |
 | `PUBLIC_BASE_URL`     | Public URL, used for deep links in issues; `https://` also marks cookies `Secure` |
 | `DATABASE_URL`        | Postgres connection string (set by compose)                                       |
-| `TEAMS_FILE`          | Optional path to the teams JSON (default `config/teams.json`)                     |
 
 Put the app behind a TLS-terminating reverse proxy that forwards WebSocket upgrades; Basic Auth sends the password with every request.
 
 ## Development
 
 ```bash
-npm install
-npm test             # domain, repository (in-process Postgres) and server/WebSocket tests
-npm run typecheck && npm run lint
+npm install -g pnpm  # once; pnpm then switches to the version pinned in package.json
+pnpm install
+pnpm test            # domain, repository (in-process Postgres) and server/WebSocket tests
+pnpm run typecheck && pnpm run lint
 ```
 
 Run the app locally without Docker or Postgres (in-memory database, data is lost on restart):
 
 ```bash
 BASIC_AUTH_PASSWORD=pw GITHUB_TOKEN=x GITHUB_REPO=acme/planning \
-PUBLIC_BASE_URL=http://localhost:3000 DATABASE_URL=pglite: npm run dev
+PUBLIC_BASE_URL=http://localhost:3000 DATABASE_URL=pglite: pnpm run dev
 ```
 
 Layout: `packages/domain` (all rules, pure), `packages/protocol` (wire schemas), `apps/server` (auth, REST, WebSocket hub, Postgres, GitHub), `apps/web` (Next.js UI, served by the server process).

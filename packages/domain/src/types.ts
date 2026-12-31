@@ -44,7 +44,6 @@ export interface Participant {
 
 export interface Board {
   id: string;
-  teamId: string;
   name: string;
   templateId: string;
   ownerSessionId: string;

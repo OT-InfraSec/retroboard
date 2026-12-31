@@ -1,5 +1,6 @@
-// Nightly export job: `npm run backup`. Meant to be run by cron once a day.
+// Nightly export job: `pnpm run backup`. Meant to be run by cron once a day.
 import { pgDb } from "../db/db";
+import { crazyIdeasRepo } from "../db/crazy-ideas-repo";
 import { okrRepo } from "../db/okr-repo";
 import { boardRepo } from "../db/repo";
 import { loadBackupConfig } from "./config";
@@ -14,6 +15,7 @@ async function main() {
       now: new Date(),
       boards: boardRepo(db),
       okr: okrRepo(db),
+      crazyIdeas: crazyIdeasRepo(db),
     });
     console.log(`Backup written: ${result.file}`);
     if (result.removed.length)

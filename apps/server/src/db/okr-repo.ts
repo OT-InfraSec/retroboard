@@ -18,15 +18,10 @@ import {
   type TrafficLight,
 } from "@retroboard/okr-domain";
 import type { Db, Queryable } from "./db";
+import { done, err, isUuid } from "./result";
 
 export type OkrError = "notFound" | "conflict" | "invalid" | "nameRequired";
 export type OkrResult<T> = { ok: true; value: T } | { ok: false; code: OkrError; error: string };
-
-const done = <T>(value: T): OkrResult<T> => ({ ok: true, value });
-const err = (code: OkrError, error: string): OkrResult<never> => ({ ok: false, code, error });
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const isUuid = (s: unknown): s is string => typeof s === "string" && UUID.test(s);
 
 const ISO = `'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`;
 const iso = (col: string) => `to_char(${col} AT TIME ZONE 'UTC', ${ISO})`;
