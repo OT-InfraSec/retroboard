@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
 
 /** Where the upper edge of the crazy ideas sits, as % of the window height (SPEC §13). */
 const STORAGE_KEY = "retroboard.crazyIdeasTop";
-const MIN = 20;
+const MIN = 0;
 const MAX = 90;
 const KEY_STEP = 2;
 
@@ -36,20 +36,20 @@ function measure(body: HTMLElement) {
   };
 }
 
-/** The edge position the cards alone would give, i.e. the highest the edge can go. */
-function contentEdge(body: HTMLElement): number {
-  const { flex, minHeight } = body.style;
-  body.style.flex = "none";
-  body.style.minHeight = "";
-  const { top, gap } = measure(body);
-  const edge = top + body.offsetHeight + gap;
-  Object.assign(body.style, { flex, minHeight });
-  return (edge / window.innerHeight) * 100;
+/** Gives the board area back its default size. */
+function release(body: HTMLElement) {
+  Object.assign(body.style, {
+    flex: "",
+    height: "",
+    overflow: "",
+    paddingBlock: "",
+    gridAutoRows: "",
+  });
 }
 
 /**
- * Drag handle on the line above the crazy ideas. It sizes the board area in `body`, so cards that
- * need more room still push the ideas further down.
+ * Drag handle on the line above the crazy ideas. It sizes the board area in `body`, which scrolls
+ * what no longer fits; dragged to the top, the board is hidden.
  */
 export function IdeasEdge({ body }: { body: RefObject<HTMLDivElement | null> }) {
   const [top, setTop] = useState<number | null>(null);
@@ -67,15 +67,24 @@ export function IdeasEdge({ body }: { body: RefObject<HTMLDivElement | null> }) 
     const el = body.current;
     if (!el || top === null) return;
     const m = measure(el);
-    el.style.flex = "none";
-    el.style.minHeight = `${Math.max(0, (top / 100) * window.innerHeight - m.top - m.gap)}px`;
+    const height = Math.max(0, (top / 100) * window.innerHeight - m.top - m.gap);
+    // Padding alone would keep a strip of the board visible.
+    el.style.paddingBlock = "";
+    const padding = Number.parseFloat(getComputedStyle(el).paddingTop) * 2;
+    Object.assign(el.style, {
+      flex: "none",
+      height: `${height}px`,
+      overflow: "auto",
+      paddingBlock: height < padding ? "0px" : "",
+      gridAutoRows: "max-content",
+    });
   });
 
   // Back to the default layout when the handle goes away (crazy ideas view) or is reset.
   useLayoutEffect(() => {
     const el = body.current;
     return () => {
-      if (el) Object.assign(el.style, { flex: "", minHeight: "" });
+      if (el) release(el);
     };
   }, [body, top === null]);
 
@@ -85,10 +94,10 @@ export function IdeasEdge({ body }: { body: RefObject<HTMLDivElement | null> }) 
     return el.getBoundingClientRect().bottom + window.scrollY + gap;
   };
 
-  /** Saves only a position that can be seen: never above the cards. */
+  /** Saves only a position that can be seen: never above the header. */
   const moveTo = (percent: number) => {
-    const floor = contentEdge(body.current!);
-    if (floor > MAX) return;
+    const m = measure(body.current!);
+    const floor = ((m.top + m.gap) / window.innerHeight) * 100;
     const next = Math.round(clamp(Math.max(percent, floor)) * 10) / 10;
     setTop(next);
     store(next);
