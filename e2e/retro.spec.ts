@@ -278,9 +278,10 @@ test("the upper edge of the crazy ideas can be moved and is remembered", async (
   await page.reload();
   await expect.poll(async () => Math.abs((await edge()) - 600)).toBeLessThan(12);
 
-  // Above the cards: the handle stops there and only that position is saved.
-  await dragTo(20);
-  expect(await edge()).toBeGreaterThan(200);
+  // To the top: the board is hidden and only the crazy ideas remain.
+  await dragTo(0);
+  expect((await page.locator(".board-body").boundingBox())!.height).toBeLessThan(2);
+  expect(await edge()).toBeLessThan(150);
   expect(Number(await stored())).toBeCloseTo((await edge()) / 10, 0);
 
   await handle.dblclick();
